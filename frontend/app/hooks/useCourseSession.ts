@@ -1,12 +1,15 @@
 "use client";
 
-import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 
 import { a1CourseModules } from "../data/a1Course";
 import { coursePositionCatalog as courseCatalog } from "../data/coursePositionCatalog";
+import { resolveSessionPosition } from "../data/courseSessionPosition";
+import { isServerMode } from "../lib/appMode";
 import { buildInitialProgress } from "../data/courseEngine";
-import { normalizeFinalCompletedModules, resolveCoursePosition, switchCourseLevel, type CourseLevel, type CoursePositions } from "../data/courseLevelState";
+import { normalizeFinalCompletedModules, switchCourseLevel, type CourseLevel, type CoursePositions } from "../data/courseLevelState";
 import { type LessonSummary, type MistakeRecord } from "../data/courseProgress";
+import type { PracticeAttemptHistory } from "../data/practiceAttempts";
 import { type LessonStatus } from "../data/courseTypes";
 import { mergeProgress } from "../data/progressMerge";
 import { type CourseState, type CourseStateSnapshot, type PersonalCheatSheet } from "../lib/api";
@@ -31,6 +34,7 @@ export type CourseSessionState = {
   checkSelections: Record<string, string>;
   practiceAnswers: Record<string, string>;
   practiceResults: Record<string, boolean>;
+  practiceAttempts: PracticeAttemptHistory;
   mistakes: Record<string, MistakeRecord>;
   finalSelections: Record<string, string>;
   finalCompletedModules: Record<string, boolean>;
@@ -49,6 +53,7 @@ export type CourseSessionActions = {
   setCheckSelections: SessionSetter<"checkSelections">;
   setPracticeAnswers: SessionSetter<"practiceAnswers">;
   setPracticeResults: SessionSetter<"practiceResults">;
+  setPracticeAttempts: SessionSetter<"practiceAttempts">;
   setMistakes: SessionSetter<"mistakes">;
   setFinalSelections: SessionSetter<"finalSelections">;
   setFinalCompletedModules: SessionSetter<"finalCompletedModules">;
@@ -93,18 +98,15 @@ function readLegacySession(): PersistedCourseSession {
 }
 
 function resolveSession(parsed: PersistedCourseSession): CourseSessionState {
-  const activeLevel = parsed.activeLevel === "A2" ? "A2" : "A1";
-  const position = resolveCoursePosition(courseCatalog[activeLevel], parsed);
   return {
-    activeLevel,
-    levelPositions: { A1: resolveCoursePosition(courseCatalog.A1, parsed.levelPositions?.A1), A2: resolveCoursePosition(courseCatalog.A2, parsed.levelPositions?.A2), [activeLevel]: position },
-    ...position,
+    ...resolveSessionPosition(parsed, courseCatalog, isServerMode),
     fontSize: parsed.fontSize ?? "large",
     progress: { ...initialProgress(), ...(parsed.progress ?? {}) },
     lessonSteps: parsed.lessonSteps ?? {},
     checkSelections: parsed.checkSelections ?? {},
     practiceAnswers: parsed.practiceAnswers ?? {},
     practiceResults: parsed.practiceResults ?? {},
+    practiceAttempts: parsed.practiceAttempts ?? {},
     mistakes: parsed.mistakes ?? {},
     finalSelections: parsed.finalSelections ?? {},
     finalCompletedModules: normalizeFinalCompletedModules(parsed.finalCompletedModules, parsed.finalCompleted),
@@ -135,6 +137,7 @@ export function useCourseSession(): CourseSession {
   const [checkSelections, setCheckSelections] = useState<Record<string, string>>({});
   const [practiceAnswers, setPracticeAnswers] = useState<Record<string, string>>({});
   const [practiceResults, setPracticeResults] = useState<Record<string, boolean>>({});
+  const [practiceAttempts, setPracticeAttempts] = useState<PracticeAttemptHistory>({});
   const [mistakes, setMistakes] = useState<Record<string, MistakeRecord>>({});
   const [finalSelections, setFinalSelections] = useState<Record<string, string>>({});
   const [finalCompletedModules, setFinalCompletedModules] = useState<Record<string, boolean>>({});
@@ -147,6 +150,24 @@ export function useCourseSession(): CourseSession {
   const [persistenceError, setPersistenceError] = useState("");
   const persistenceRef = useRef<CoursePersistence | null>(null);
 
+  // Public setters also cover settings outside the course's inert section.
+  // Keep their identities stable; consult the current lock owner on each call.
+  const guardedSetters = useMemo(() => {
+    const guard = <T,>(setter: Dispatch<SetStateAction<T>>): Dispatch<SetStateAction<T>> => (value) => {
+      if (persistenceRef.current?.canEdit()) setter(value);
+    };
+    return {
+      setActiveModule: guard(setActiveModule), setSelectedSlug: guard(setSelectedSlug),
+      setFontSize: guard(setFontSize), setProgress: guard(setProgress),
+      setLessonSteps: guard(setLessonSteps), setCheckSelections: guard(setCheckSelections),
+      setPracticeAnswers: guard(setPracticeAnswers), setPracticeResults: guard(setPracticeResults),
+      setPracticeAttempts: guard(setPracticeAttempts),
+      setMistakes: guard(setMistakes), setFinalSelections: guard(setFinalSelections),
+      setFinalCompletedModules: guard(setFinalCompletedModules), setChatHistories: guard(setChatHistories),
+      setLessonSummaries: guard(setLessonSummaries), setPersonalCheatSheets: guard(setPersonalCheatSheets),
+    };
+  }, []);
+
   const applySession = (session: CourseSessionState) => {
     setActiveLevel(session.activeLevel);
     setLevelPositions(session.levelPositions);
@@ -158,6 +179,7 @@ export function useCourseSession(): CourseSession {
     setCheckSelections(session.checkSelections);
     setPracticeAnswers(session.practiceAnswers);
     setPracticeResults(session.practiceResults);
+    setPracticeAttempts(session.practiceAttempts);
     setMistakes(session.mistakes);
     setFinalSelections(session.finalSelections);
     setFinalCompletedModules(session.finalCompletedModules);
@@ -182,10 +204,10 @@ export function useCourseSession(): CourseSession {
           (state) => applySession(resolveSession(state as PersistedCourseSession)),
           setPersistenceError,
           () => { setReadOnly(true); setCanDiscardLocalChanges(true); },
+          () => setReadOnly(false),
         );
         persistenceRef.current = persistence;
         setStorageReady(true);
-        setReadOnly(false);
         persistence.start();
         await released;
         persistence.stop();
@@ -204,8 +226,8 @@ export function useCourseSession(): CourseSession {
 
   useEffect(() => {
     if (!storageReady || readOnly) return;
-    persistenceRef.current?.update(toCourseState({ activeLevel, levelPositions, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets }));
-  }, [storageReady, readOnly, activeLevel, levelPositions, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets]);
+    persistenceRef.current?.update(toCourseState({ activeLevel, levelPositions, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, practiceAttempts, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets }));
+  }, [storageReady, readOnly, activeLevel, levelPositions, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, practiceAttempts, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets]);
 
   const maintenance = async (operation: (revision: string | null) => Promise<CourseStateSnapshot | void>) => {
     if (!persistenceRef.current || readOnly) throw new Error("Сеанс курса ещё не готов.");
@@ -224,9 +246,10 @@ export function useCourseSession(): CourseSession {
   };
 
   const selectLevel = (level: CourseLevel) => {
-    if (readOnly || persistenceError) return;
+    if (isServerMode && level !== "A1") return;
+    if (readOnly || persistenceError || !persistenceRef.current?.canEdit()) return;
     const next = switchCourseLevel({ activeLevel, levelPositions, activeModule, selectedSlug }, level, courseCatalog[level]);
     setLevelPositions(next.levelPositions); setActiveLevel(next.activeLevel); setActiveModule(next.activeModule); setSelectedSlug(next.selectedSlug);
   };
-  return { activeLevel, levelPositions, selectLevel, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets, setActiveModule, setSelectedSlug, setFontSize, setProgress, setLessonSteps, setCheckSelections, setPracticeAnswers, setPracticeResults, setMistakes, setFinalSelections, setFinalCompletedModules, setChatHistories, setLessonSummaries, setPersonalCheatSheets, persistenceError, readOnly, canDiscardLocalChanges, maintenance, discardLocalChanges };
+  return { activeLevel, levelPositions, selectLevel, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, practiceAttempts, mistakes, finalSelections, finalCompletedModules, chatHistories, lessonSummaries, personalCheatSheets, ...guardedSetters, persistenceError, readOnly, canDiscardLocalChanges, maintenance, discardLocalChanges };
 }

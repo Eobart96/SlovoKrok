@@ -1,19 +1,18 @@
 "use client";
 
 import { useMemo } from "react";
-import { practiceMistakeReview } from "../data/mistakeReviewContext";
-import type { MistakeReviewTask } from "../data/taskMistakes";
 import { canUpdateCourseAnswer } from "../data/courseAnswerBounds";
+import { recordPracticeAttempt } from "../data/practiceAttempts";
 
 import { buildModuleFinalQuestions, buildReinforcementPractices, getPracticeMatch, isCorePractice, isPracticeFilled, type ModuleFinalQuestion } from "../data/coursePractice";
 import { courseModuleCompletionKey, isCourseFinalCompleted, reopenExpandedA2Final } from "../data/courseLevelState";
-import { buildCourseResetScope, buildLessonSummary, nextMistakeRecord, recordFinalAttemptMistakes, removeActivityScope, removeLessonScope, removeMistakeScope, resetProgressScope, type MistakeRecord } from "../data/courseProgress";
+import { buildCourseResetScope, buildLessonSummary, recordFinalAttemptMistakes, removeActivityScope, removeLessonScope, removeMistakeScope, resetProgressScope, summaryForCurrentReinforcement, type MistakeRecord } from "../data/courseProgress";
 import { type CourseLesson, type CourseModule, type KnowledgeCheck, type StepPractice } from "../data/courseTypes";
 import { type CourseSession } from "./useCourseSession";
 
 const finalPassingPercent = 70;
 export function useCourseProgressController({ module, lesson, session }: { module: CourseModule; lesson: CourseLesson; session: CourseSession }) {
-  const { activeModule, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, mistakes, finalSelections, finalCompletedModules, lessonSummaries, setProgress, setLessonSteps, setCheckSelections, setPracticeAnswers, setPracticeResults, setMistakes, setFinalSelections, setFinalCompletedModules, setChatHistories, setLessonSummaries, setSelectedSlug } = session;
+  const { activeModule, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, practiceAttempts, mistakes, finalSelections, finalCompletedModules, lessonSummaries, setProgress, setLessonSteps, setCheckSelections, setPracticeAnswers, setPracticeResults, setPracticeAttempts, setMistakes, setFinalSelections, setFinalCompletedModules, setChatHistories, setLessonSummaries, setSelectedSlug } = session;
   const reinforcementPractices = useMemo(() => buildReinforcementPractices(lesson), [lesson]);
   const finalQuestions = useMemo(() => buildModuleFinalQuestions(module.lessons), [module]);
   const completedCount = module.lessons.filter((item) => progress[item.slug] === "completed").length;
@@ -32,13 +31,9 @@ export function useCourseProgressController({ module, lesson, session }: { modul
   const finalCompleted = isCourseFinalCompleted(session.activeLevel, Boolean(finalCompletedModules[moduleCompletionKey]), finalQuestions.map((question) => question.id), finalSelections);
   const finalScore = finalQuestions.filter((question) => finalSelections[question.id] === question.answer).length;
   const finalPassingScore = Math.ceil(finalQuestions.length * finalPassingPercent / 100);
-
-  const scheduleMistake = (id: string, prompt: string, answer: string, correct: boolean, lessonSlug = lesson.slug, reviewTask?: MistakeReviewTask) => {
-    setMistakes((current) => {
-      const next = nextMistakeRecord({ previous: current[id], id, lessonSlug, prompt, answer, correct, nowMs: Date.now() });
-      return next ? { ...current, [id]: reviewTask && !correct ? { ...next, reviewTask } : next } : current;
-    });
-  };
+  // Keep the historical summary stored, but show newly appended practice until
+  // the learner finishes this expanded topic test and generates a fresh summary.
+  const currentSummary = summaryForCurrentReinforcement(lessonSummaries[lesson.slug], reinforcementPractices.length);
 
   const updatePractice = (practice: StepPractice, answer: string) => {
     if (!canUpdateCourseAnswer(practiceAnswers[practice.id] ?? "", answer)) return;
@@ -49,12 +44,12 @@ export function useCourseProgressController({ module, lesson, session }: { modul
   const checkPractice = (practice: StepPractice) => {
     const correct = getPracticeMatch(practice, practiceAnswers[practice.id] ?? "") === "correct";
     setPracticeResults((current) => ({ ...current, [practice.id]: correct }));
-    scheduleMistake(practice.id, practice.prompt, practice.answer, correct, lesson.slug, practiceMistakeReview(practice, practiceAnswers[practice.id] ?? ""));
+    setPracticeAttempts((current) => recordPracticeAttempt(current, practice.id, practiceAnswers[practice.id] ?? "", correct));
   };
 
   const selectKnowledgeAnswer = (check: KnowledgeCheck, option: string) => {
     setCheckSelections((current) => ({ ...current, [check.id]: option }));
-    scheduleMistake(check.id, check.question, check.answer, option === check.answer, lesson.slug, { prompt: check.question, learnerAnswer: option, explanation: check.explanation, kind: "exact" });
+    setPracticeAttempts((current) => recordPracticeAttempt(current, check.id, option, option === check.answer));
   };
 
   const resetLesson = (target: CourseLesson): boolean => {
@@ -64,6 +59,7 @@ export function useCourseProgressController({ module, lesson, session }: { modul
     setLessonSteps((current) => ({ ...current, [target.slug]: 0 }));
     setPracticeAnswers((current) => removeActivityScope(current, scope));
     setPracticeResults((current) => removeActivityScope(current, scope));
+    setPracticeAttempts((current) => removeActivityScope(current, scope));
     setCheckSelections((current) => removeActivityScope(current, scope));
     setFinalSelections((current) => removeActivityScope(current, scope));
     setFinalCompletedModules((current) => ({ ...current, [moduleCompletionKey]: false }));
@@ -80,6 +76,7 @@ export function useCourseProgressController({ module, lesson, session }: { modul
     setLessonSteps((current) => removeLessonScope(current, scope));
     setPracticeAnswers((current) => removeActivityScope(current, scope));
     setPracticeResults((current) => removeActivityScope(current, scope));
+    setPracticeAttempts((current) => removeActivityScope(current, scope));
     setCheckSelections((current) => removeActivityScope(current, scope));
     setFinalSelections((current) => removeActivityScope(current, scope));
     setFinalCompletedModules((current) => ({ ...current, [moduleCompletionKey]: false }));
@@ -91,7 +88,7 @@ export function useCourseProgressController({ module, lesson, session }: { modul
 
   const finishReinforcement = () => {
     if (!reinforcementPassed) return;
-    const summary = buildLessonSummary({ lesson, reinforcementPractices, practiceResults, checkSelections, mistakes, userTurns: reinforcementScore });
+    const summary = buildLessonSummary({ lesson, reinforcementPractices, practiceResults, practiceAttempts, checkSelections, mistakes, userTurns: reinforcementScore });
     setLessonSummaries((current) => ({ ...current, [lesson.slug]: summary }));
     setProgress((current) => ({ ...current, [lesson.slug]: "completed" }));
   };
@@ -109,7 +106,7 @@ export function useCourseProgressController({ module, lesson, session }: { modul
   };
 
   return {
-    selectors: { completedCount, reinforcementPractices, reinforcementScore, reinforcementPassed, allReinforcementFilled, activeLessonSlugs, activeMistakes, dueMistakes, totalPracticeCount, correctPracticeCount, accuracy, finalQuestions, finalCompleted, finalScore, finalPassed: finalCompleted && finalScore >= finalPassingScore, currentSummary: lessonSummaries[lesson.slug], finalPassingPercent },
+    selectors: { completedCount, reinforcementPractices, reinforcementScore, reinforcementPassed, allReinforcementFilled, activeLessonSlugs, activeMistakes, dueMistakes, totalPracticeCount, correctPracticeCount, accuracy, finalQuestions, finalCompleted, finalScore, finalPassed: finalCompleted && finalScore >= finalPassingScore, currentSummary, finalPassingPercent },
     actions: {
       startLesson: (target: CourseLesson) => setProgress((current) => ({ ...current, [target.slug]: current[target.slug] === "completed" ? "completed" : "in_progress" })),
       openMistake: (target: CourseLesson, mistake: MistakeRecord) => { setSelectedSlug(target.slug); setLessonSteps((current) => ({ ...current, [target.slug]: target.stepPractices.find((practice) => practice.id === mistake.id)?.sectionIndex ?? target.sections.length })); },

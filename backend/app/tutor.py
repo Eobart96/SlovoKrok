@@ -1,4 +1,4 @@
-"""Stable compatibility facade for tutor contracts and provider adapters."""
+"""Stable compatibility facade for shared course assessment contracts."""
 
 from app.tutor_core.contracts import (
     AI_INVALID_RESPONSE_DETAIL,
@@ -36,23 +36,11 @@ from app.tutor_core.parsing import (
     parse_tutor_translation_question,
 )
 from app.tutor_core.prompts import (
-    build_exercise_chat_context,
     build_generated_exercise_context,
-    build_mistake_chat_context,
     build_reading_check_context,
     build_reading_generation_context,
     build_translation_context,
     build_translation_question_context,
     build_tutor_context,
 )
-from app.tutor_providers.codex import (
-    CodexCliProvider,
-    CodexConnectionStatus,
-    get_codex_connection_status,
-    resolve_codex_executable,
-    start_codex_login,
-)
-from app.tutor_providers.openai_compatible import OpenAIProvider
-
-
 __all__ = [name for name in globals() if not name.startswith("_")]

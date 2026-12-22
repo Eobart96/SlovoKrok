@@ -1,4 +1,5 @@
-export type MistakeReviewTask = { prompt: string; learnerAnswer: string; explanation: string; kind: "exact" | "open" };
+export type MistakeReviewInteraction = { interaction_type: "text" | "choice" | "order" | "match"; options: string[]; tokens: string[]; pair_prompts: string[]; pair_options: string[] };
+export type MistakeReviewTask = { prompt: string; learnerAnswer: string; explanation: string; kind: "exact" | "open"; interaction?: MistakeReviewInteraction | null };
 export type TaskMistakeInput = { id: string; lessonSlug: string; prompt: string; answer: string; reviewTask?: MistakeReviewTask | null };
 export type TaskOpenRequest = { id: number; nonce: number };
 export function taskMistakeSource(id: string): { kind: "exercise" | "homework"; id: number } | null {

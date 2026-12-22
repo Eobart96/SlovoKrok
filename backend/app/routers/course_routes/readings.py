@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -35,14 +35,15 @@ class _GeneratedReading(BaseModel):
     reference_answer: str = Field(min_length=1, max_length=4_000)
 
 
-def _reading_response(db: Session, reading: CourseReading) -> CourseReadingResponse:
-    attempt = db.scalar(select(CourseReadingAttempt).where(CourseReadingAttempt.reading_id == reading.id).order_by(CourseReadingAttempt.id.desc()))
+def _reading_response(reading: CourseReading, attempt: CourseReadingAttempt | None) -> CourseReadingResponse:
     return CourseReadingResponse(id=reading.id, lesson_slug=reading.lesson_slug, lesson_title=reading.lesson_title, title=reading.title, text=reading.text, instruction=reading.instruction, created_at=reading.created_at, offline_ready=bool(reading.reference_answer), latest_attempt=CourseReadingAttemptResponse.model_validate(attempt, from_attributes=True) if attempt else None)
 
 
 @router.get("/readings", response_model=list[CourseReadingResponse])
 def list_readings(db: Session = Depends(get_db)) -> list[CourseReadingResponse]:
-    return [_reading_response(db, item) for item in db.scalars(select(CourseReading).order_by(CourseReading.id.desc())).all()]
+    latest = select(CourseReadingAttempt.reading_id, func.max(CourseReadingAttempt.id).label("attempt_id")).group_by(CourseReadingAttempt.reading_id).subquery()
+    query = select(CourseReading, CourseReadingAttempt).outerjoin(latest, latest.c.reading_id == CourseReading.id).outerjoin(CourseReadingAttempt, CourseReadingAttempt.id == latest.c.attempt_id).order_by(CourseReading.id.desc())
+    return [_reading_response(item, attempt) for item, attempt in db.execute(query).all()]
 
 
 @router.post("/readings", response_model=CourseReadingResponse)
@@ -62,7 +63,8 @@ def generate_reading(request: CourseReadingGenerateRequest, db: Session = Depend
     db.add(reading)
     commit_course_change(db)
     db.refresh(reading)
-    return _reading_response(db, reading)
+    attempt = db.scalar(select(CourseReadingAttempt).where(CourseReadingAttempt.reading_id == reading.id).order_by(CourseReadingAttempt.id.desc()).limit(1))
+    return _reading_response(reading, attempt)
 
 
 @router.post("/readings/{reading_id}/check", response_model=CourseReadingAttemptResponse)

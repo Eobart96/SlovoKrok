@@ -3,17 +3,6 @@ export type PlannedModule = { order: number; slug: string; title: string; shortT
 
 const item = (slug: string, title: string, slovakTitle: string, outcome: string): PlannedLesson => ({ slug, title, slovakTitle, outcome });
 
-export const plannedModule1Additions: PlannedLesson[] = [
-  item("slovak-alphabet-pronunciation", "Словацкий алфавит и произношение", "Slovenská abeceda a výslovnosť", "Распознавать буквы, читать знакомые слова и произносить их по буквам."),
-  item("long-short-vowels", "Долгие и краткие гласные", "Dlhé a krátke samohlásky", "Различать и воспроизводить долгие и краткие гласные."),
-  item("diphthongs", "Дифтонги", "Dvojhlásky", "Узнавать и произносить ia, ie, iu и ô в частотных словах."),
-  item("soft-hard-consonants", "Мягкие и твёрдые согласные", "Mäkké a tvrdé spoluhlásky", "Читать основные мягкие и твёрдые сочетания."),
-  item("word-stress", "Ударение и ритм слова", "Prízvuk a rytmus slova", "Ставить основное ударение на первый слог в знакомых словах."),
-  item("rhythmic-law", "Rytmický zákon: базовый уровень", "Rytmický zákon", "Узнавать базовый принцип ритмического закона в изученных формах."),
-  item("question-words", "Вопросительные слова и порядок слов", "Opytovacie slová", "Задавать базовые вопросы с kto, čo, kde, odkiaľ, ako, koľko и kedy."),
-  item("communication-repair", "Коммуникативное уточнение", "Dorozumievacie stratégie", "Просить повторить, говорить медленнее или произнести слово по буквам."),
-];
-
 export const plannedA1Modules: PlannedModule[] = [
   { order: 2, slug: "module-2-nouns", title: "Module 2 — Nouns", shortTitle: "Nouns", description: "Существительные: род, число, окончания, называние и наличие предметов.", lessons: [
     item("masculine-nouns", "Мужской род существительных", "Mužský rod", "Распознавать и употреблять частотные существительные мужского рода."),

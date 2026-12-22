@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+import json
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -16,15 +18,15 @@ from app.services.course_state import (
 )
 
 router = APIRouter(prefix="/api/v1/course/backup", tags=["course"])
-MAX_BACKUP_BYTES = 10 * 1024 * 1024
+MAX_BACKUP_BYTES = 64 * 1024 * 1024
 
 
 async def read_backup(request: Request) -> CourseBackup:
     data = bytearray()
     async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BACKUP_BYTES:
+            raise HTTPException(413, "Резервная копия превышает 64 МБ.")
         data.extend(chunk)
-        if len(data) > MAX_BACKUP_BYTES:
-            raise HTTPException(413, "Резервная копия превышает 10 МБ.")
     try:
         backup = CourseBackup.model_validate_json(bytes(data))
         for row in backup.tables["exercises"]:
@@ -34,9 +36,14 @@ async def read_backup(request: Request) -> CourseBackup:
         raise HTTPException(422, "Неверный формат резервной копии, версия или связи записей.") from None
 
 
-@router.get("")
-def download_backup(db: Session = Depends(get_db)) -> CourseBackup:
-    return export_backup(db)
+@router.get("", response_model=CourseBackup)
+def download_backup(db: Session = Depends(get_db)) -> Response:
+    backup = export_backup(db)
+    # Match the readable UTF-8 file produced by the browser, not compact JSON.
+    content = json.dumps(backup.model_dump(mode="json"), ensure_ascii=False, indent=2).encode("utf-8")
+    if len(content) > MAX_BACKUP_BYTES:
+        raise HTTPException(413, "Резервная копия превышает 64 МБ. Экспорт остановлен: такой файл нельзя восстановить.")
+    return Response(content=content, media_type="application/json")
 
 
 @router.post("/validate")

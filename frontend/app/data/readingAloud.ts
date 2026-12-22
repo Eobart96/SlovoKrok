@@ -29,3 +29,20 @@ export function compareReadAloud(expected: string, spoken: string) {
   }
   return { original, recognized, matched, tooLong: false };
 }
+
+/** A text-match score, never an acoustic pronunciation assessment. */
+export function assessReadAloud(comparison: ReturnType<typeof compareReadAloud>) {
+  const { original, recognized, matched, tooLong } = comparison;
+  if (tooLong || !original.length || !recognized.length) return null;
+  // Extra/repeated words lower the score too; a correct prefix cannot earn 100.
+  const total = Math.max(original.length, recognized.length);
+  const score = matched === total ? 100 : Math.min(99, Math.round(100 * matched / total));
+  const feedback = score >= 90
+    ? "Текст распознан почти полностью и в правильном порядке."
+    : score >= 70
+      ? "Большая часть текста совпала. Проверьте выделенные места и попробуйте прочитать их ещё раз."
+      : score >= 40
+        ? "Часть текста не совпала. Попробуйте читать короткими фразами в спокойном темпе."
+        : "Пока совпало мало слов. Проверьте микрофон и попробуйте прочитать текст ещё раз.";
+  return { score, feedback, unmatched: original.length - matched, extra: recognized.length - matched };
+}

@@ -7,6 +7,8 @@ from typing import Any
 from pydantic import Field, PrivateAttr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.edition import DEFAULT_APP_MODE
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -30,6 +32,7 @@ class Settings(BaseSettings):
     """Runtime configuration loaded from environment variables or .env."""
 
     app_name: str = "SlovoKrok"
+    app_mode: str = Field(default=DEFAULT_APP_MODE, validation_alias="SLOVOKROK_MODE")
     runtime_data_dir: Path = Field(
         default_factory=default_runtime_data_dir,
         validation_alias="SLOVOKROK_DATA_DIR",
@@ -43,6 +46,7 @@ class Settings(BaseSettings):
     project_root: Path = PROJECT_ROOT
     tutor_provider: str = "codex"
     codex_command: str = "codex.cmd"
+    codex_generation_model: str = "gpt-6-luna"
     tutor_timeout_seconds: int = Field(default=120, ge=5, le=300)
     share_private_tutor_profile: bool = False
     openai_api_key: str | None = None
@@ -53,6 +57,22 @@ class Settings(BaseSettings):
 
     _database_url_is_managed: bool = PrivateAttr(default=False)
     _legacy_database_path: Path | None = PrivateAttr(default=None)
+
+    @field_validator("app_mode")
+    @classmethod
+    def validate_app_mode(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        if normalized not in {"personal", "server"}:
+            raise ValueError("SLOVOKROK_MODE must be personal or server")
+        return normalized
+
+    @property
+    def is_personal_mode(self) -> bool:
+        return self.app_mode == "personal"
+
+    @property
+    def is_server_mode(self) -> bool:
+        return self.app_mode == "server"
 
     @field_validator("runtime_data_dir")
     @classmethod

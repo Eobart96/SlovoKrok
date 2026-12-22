@@ -1,0 +1,1298 @@
+{
+  "version": 1,
+  "source_release": "2026-11-25-a1-architecture",
+  "build_id": "a1-release-2026-11-25-a1-architecture",
+  "created_at": "2026-11-25T07:45:53.152918+00:00",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1254,
+      "sha256": "74c6dbc0c687d47bc60a418411b86cb10f56d411a4c81d41f45987a0332ef8b3"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 282,
+      "sha256": "ed8882d66b6a3b03254d2c66f157b58d3aa1c6bacefab646ce4f103c57f99e1b"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "bytes": 33,
+      "sha256": "fcfd7346d3012f6992db05cc43e3ad8baf900e3f813a7a5506d4eb223f0d0369"
+    },
+    {
+      "path": "backend/app/config.py",
+      "bytes": 4738,
+      "sha256": "5a8f1fc373d5526fb6c793658d13e9d3e0977e4fec7f36bac406721925bd3a4e"
+    },
+    {
+      "path": "backend/app/database.py",
+      "bytes": 1650,
+      "sha256": "b23be600155e82547387e342476a69f0ef9ef253ff9bb98e835c5ee3feae6cc0"
+    },
+    {
+      "path": "backend/app/dependencies.py",
+      "bytes": 342,
+      "sha256": "697d20d3a55633d8d24b1aac299470f19c2189d8524ad9ec7a837f6b9060761d"
+    },
+    {
+      "path": "backend/app/edition.py",
+      "bytes": 107,
+      "sha256": "6f5b060e05d3884be3c24644368c26d3446b64c8adef79a7ff67e333263103cb"
+    },
+    {
+      "path": "backend/app/main.py",
+      "bytes": 1826,
+      "sha256": "029210898e0066a3f418337121fbabf69d9223cee8f5be8388a0c2f591670efe"
+    },
+    {
+      "path": "backend/app/models.py",
+      "bytes": 6337,
+      "sha256": "2c658744eaea119d6cddb58535713ae5a25a6fa7f39cf3443bf663e0260b4f05"
+    },
+    {
+      "path": "backend/app/routers/__init__.py",
+      "bytes": 46,
+      "sha256": "e99226a586aa9653064e948cc49e1f998744a49e6be4b4cb119d832383e8099a"
+    },
+    {
+      "path": "backend/app/routers/backup.py",
+      "bytes": 3231,
+      "sha256": "cb7a10a2f01b87373955a31c784f530e7caf4d09930c93c748b658bb0dd279c1"
+    },
+    {
+      "path": "backend/app/routers/course.py",
+      "bytes": 140,
+      "sha256": "306407119fd1fea264347a1d6ec0888a3908eb9b326a0187ccaac16c80bb58e0"
+    },
+    {
+      "path": "backend/app/routers/course_routes/__init__.py",
+      "bytes": 497,
+      "sha256": "f0d010f39081746eb2faabf705d303d355c3c074f0cc6637cf3e20766a74ae53"
+    },
+    {
+      "path": "backend/app/routers/course_routes/common.py",
+      "bytes": 1627,
+      "sha256": "1a3541ead72bc9dfb1457c7a1043f4aad5a4174463117b87f0316cc8a8602255"
+    },
+    {
+      "path": "backend/app/routers/course_routes/exercises.py",
+      "bytes": 10343,
+      "sha256": "8cf6c3b7185c146d27128a5ce4dceef5aafafb173e9bb756aa9d778fab45cdbb"
+    },
+    {
+      "path": "backend/app/routers/course_routes/homework.py",
+      "bytes": 17709,
+      "sha256": "db1ec02f091de4d2a3b81b6c26acfe3b4710950579943bf48c964f32b1359a8f"
+    },
+    {
+      "path": "backend/app/routers/course_routes/materials.py",
+      "bytes": 7421,
+      "sha256": "ee4bac80db467d272d6580fc1b3518a9eb16e7a088ba2fbfdab4b29d67ef2224"
+    },
+    {
+      "path": "backend/app/routers/course_routes/mistake_review.py",
+      "bytes": 5898,
+      "sha256": "d745eac8c110ae94388fcb8eee1e795e72b74f6af625bda0aedb51a43a53e5f0"
+    },
+    {
+      "path": "backend/app/routers/course_routes/readings.py",
+      "bytes": 5857,
+      "sha256": "f83c7e7eb066ef9b4d20ecda22927ae37f13bc216e10ede26adebf3e4564f1ee"
+    },
+    {
+      "path": "backend/app/routers/course_routes/state.py",
+      "bytes": 2082,
+      "sha256": "47a6a1f18e906ecbae995406551ffe2dd64f11a25248f82f96217b5f97a148a2"
+    },
+    {
+      "path": "backend/app/routers/course_routes/vocabulary.py",
+      "bytes": 3196,
+      "sha256": "75b2d7705454f6457fcf98e734e7856f211e2ebfa95c529e7aef01ed741cfdfa"
+    },
+    {
+      "path": "backend/app/routers/profile.py",
+      "bytes": 399,
+      "sha256": "40b918ef1a9579795de270670d6a9b9fbaabf7350ab65c9d27740861b0524710"
+    },
+    {
+      "path": "backend/app/routers/reports.py",
+      "bytes": 6465,
+      "sha256": "d359611d0bda8305b13d5e3e2a39794969633ca268d6acfa4aa4b458035788e4"
+    },
+    {
+      "path": "backend/app/routers/system.py",
+      "bytes": 153,
+      "sha256": "d58a7a281a7c2d24f01db38f398e1614000b56e7ec5a33031b3780a7db2dbf92"
+    },
+    {
+      "path": "backend/app/schemas/__init__.py",
+      "bytes": 43,
+      "sha256": "8860b4d633182e26be6c7da8e475c8fa64b0007e5734881f82320d795be0bb1a"
+    },
+    {
+      "path": "backend/app/schemas/course.py",
+      "bytes": 18064,
+      "sha256": "fb8558e9a4e708a4ceedd0da62c612d9477cd640a52e15ac423baf800fb5dc7a"
+    },
+    {
+      "path": "backend/app/schemas/tutor.py",
+      "bytes": 4760,
+      "sha256": "7813d8ac504675b07f4f40b4f7753b75f893bc8bb3996ba960423b8557981d55"
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "bytes": 51,
+      "sha256": "39022261152a1f1c6f2b1868371bc59c77e51685554304d712094f86f6330dfa"
+    },
+    {
+      "path": "backend/app/services/course_backup.py",
+      "bytes": 10600,
+      "sha256": "0f96ad539695156e75e64f055fa1e5f50720429d592acc4b15e43a99d684ab1e"
+    },
+    {
+      "path": "backend/app/services/course_state.py",
+      "bytes": 4074,
+      "sha256": "6b41c6d073767f92836714cdbbf09c2173681f740ced2287ef8c123402399900"
+    },
+    {
+      "path": "backend/app/services/learner_profile.py",
+      "bytes": 3780,
+      "sha256": "aa3a3381f37026e75f4f8349fecfc96cc3f70c46bbe6c468371610bf52886e4b"
+    },
+    {
+      "path": "backend/app/services/runtime_data.py",
+      "bytes": 5068,
+      "sha256": "33c6192562e6968851dbe818c7d80a535ff6437ba79723bb90c11236db18dd20"
+    },
+    {
+      "path": "backend/app/services/seed_content.py",
+      "bytes": 3058,
+      "sha256": "347b70e1e04d8f3f86446f652797c1e3275bd9c987ae19461d21c18b0b35aade"
+    },
+    {
+      "path": "backend/app/services/startup.py",
+      "bytes": 7160,
+      "sha256": "9dc994e75bb01d03f26926884fa23dd39d765bc31cba4cf8a57241095532bb77"
+    },
+    {
+      "path": "backend/app/services/tutor_settings.py",
+      "bytes": 2730,
+      "sha256": "d37fa259a85a9175893752037f1ad0fd89b59cb3ffc2e8bc106e8ff8ef64e0b5"
+    },
+    {
+      "path": "backend/app/tutor.py",
+      "bytes": 1325,
+      "sha256": "fa1db7788dfdb5af7f6780188d3bc840cdd545bcd87c6d633e05be407761da61"
+    },
+    {
+      "path": "backend/app/tutor_core/__init__.py",
+      "bytes": 70,
+      "sha256": "562eba5f2183717fea79e3932c792a03e19277aa1c870ee4205ad41e924a1993"
+    },
+    {
+      "path": "backend/app/tutor_core/contracts.py",
+      "bytes": 2677,
+      "sha256": "348b3a03816ac5375ca64c94c73a51e6cf7c386b875a52719b4bec8dc65c895d"
+    },
+    {
+      "path": "backend/app/tutor_core/exercise.py",
+      "bytes": 9502,
+      "sha256": "ed9f311a27ed04ab3225ea6a3c4e4096d33c69c8a10b33fd22d5e4d9f3e2f998"
+    },
+    {
+      "path": "backend/app/tutor_core/exercise_diversity.py",
+      "bytes": 2196,
+      "sha256": "a6d1200e790f029326292c774ffafce5576de45423192e11461348e732171434"
+    },
+    {
+      "path": "backend/app/tutor_core/offline.py",
+      "bytes": 1533,
+      "sha256": "dca0c0a8c698375850172c404c2db43910918ba6dbb3c0161425f729ce8fe9de"
+    },
+    {
+      "path": "backend/app/tutor_core/parsing.py",
+      "bytes": 2274,
+      "sha256": "8b8f37cfbf24c9621d059a1ef849b5d91796df86619298553beb1a03a7afee08"
+    },
+    {
+      "path": "backend/app/tutor_core/prompts.py",
+      "bytes": 22338,
+      "sha256": "f7c32cbf656612097df0cd4c6583a69b92402065b293d42d1850a03b87016d84"
+    },
+    {
+      "path": "backend/requirements.lock.txt",
+      "bytes": 72351,
+      "sha256": "5e9faea08ee8985a0b653344cdad72137d8094ad267124ce05fbd0aaf0c83283"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "bytes": 174,
+      "sha256": "3825c122456a7293c479fc329631c1f6100b1518d4155ccbf29c16cc301bfc8a"
+    },
+    {
+      "path": "course-content/slovak-a1/learning/learning_roadmap.md",
+      "bytes": 10963,
+      "sha256": "052f9dbe185efad1fc2d77c839a6c79564953694400fbad94097c1c47cc1d4d2"
+    },
+    {
+      "path": "course-content/slovak-a1/learning/student_profile.md",
+      "bytes": 621,
+      "sha256": "3dbda50ba63cedcc779000195265924899b51deffe0dc9b80e935b3f310d03c2"
+    },
+    {
+      "path": "course-content/slovak-a1/learning/teaching_method.md",
+      "bytes": 1657,
+      "sha256": "35afb1b6254732d33f518e0fe13f8edad6c7a5f6787c1e0e70fb3ce9c52b9fc4"
+    },
+    {
+      "path": "frontend/app/components/CourseAppearanceControls.tsx",
+      "bytes": 3992,
+      "sha256": "263e2e7421fc25829e4ccff8eced0777dbd3b1df26963f7003383c8c3845f9ef"
+    },
+    {
+      "path": "frontend/app/components/CourseBackupPanel.tsx",
+      "bytes": 5236,
+      "sha256": "b82e66030c4a12b1bde31d6ecda9097519b822a16847986f94b411b7ea1094a9"
+    },
+    {
+      "path": "frontend/app/components/CourseCheatSheets.tsx",
+      "bytes": 4824,
+      "sha256": "6dc11b6e85f1ea22a0881be9ff68d2ea2a85d052e3024f7067e9efc3596e29e7"
+    },
+    {
+      "path": "frontend/app/components/CourseExercisePlayer.tsx",
+      "bytes": 4729,
+      "sha256": "e403b2d5cba2b1f3f47e6859f69607f5cd47f0a80ae655407bb500a7b4554b22"
+    },
+    {
+      "path": "frontend/app/components/CourseExercises.tsx",
+      "bytes": 22131,
+      "sha256": "33c097beacbf3bf8f6e90ed4032a628e115aac569fbfbc36b6bcaa102003219a"
+    },
+    {
+      "path": "frontend/app/components/CourseHomework.tsx",
+      "bytes": 26481,
+      "sha256": "8de176e04b62f27108a7e698ff00f51c61fb6e61619404e5ad98fdf2350455f7"
+    },
+    {
+      "path": "frontend/app/components/CourseHomeworkReference.tsx",
+      "bytes": 5549,
+      "sha256": "71891b6bc07d81a77d078011f895f490747778a7b975d37e7d17841b3853711e"
+    },
+    {
+      "path": "frontend/app/components/CourseListening.tsx",
+      "bytes": 2717,
+      "sha256": "559eb41a667442b2217770fd466158129a40172facb6b7fcff15fa7790da1399"
+    },
+    {
+      "path": "frontend/app/components/CourseMaterialView.tsx",
+      "bytes": 20451,
+      "sha256": "0badb1647917306a8b588e324ab459e942b95388d9d0e8ee6a076feb25bc06e0"
+    },
+    {
+      "path": "frontend/app/components/CourseMistakePractice.tsx",
+      "bytes": 15729,
+      "sha256": "5de9f45239dcdd63f87a35d7c495250a9490ac64ddf0ad7e92455d6e04c5927a"
+    },
+    {
+      "path": "frontend/app/components/CoursePairPracticeEditor.tsx",
+      "bytes": 3521,
+      "sha256": "48dee2f5a1b506b693d798eeaac9a2ca3eaa0a5a72d0df453b888c8a9cb2963c"
+    },
+    {
+      "path": "frontend/app/components/CourseProgressViews.tsx",
+      "bytes": 19406,
+      "sha256": "b83341c5c88a076e68a29f848e80acba0e986ea92860d172b41a2873e4a146c6"
+    },
+    {
+      "path": "frontend/app/components/CourseReading.tsx",
+      "bytes": 19874,
+      "sha256": "d7c7fdef704da8bdd409221b95d7c429cc90512ce2b9e3b1fac8a9c7f54ef871"
+    },
+    {
+      "path": "frontend/app/components/CourseReinforcementView.tsx",
+      "bytes": 7787,
+      "sha256": "b385120418a2e612b85ce09bd8daa1efd9d87a296cf5c2d9d6a23280dff09a40"
+    },
+    {
+      "path": "frontend/app/components/CourseScreen.tsx",
+      "bytes": 21923,
+      "sha256": "80c78f48a21cf93f4166d4dbc4f0c5f52a1de778b654e315df18306667a3a462"
+    },
+    {
+      "path": "frontend/app/components/CourseStatsPanel.tsx",
+      "bytes": 5870,
+      "sha256": "80fc26ae2bfae788a76ac7fd11151a876baedac878b49aa2b1714057887465a8"
+    },
+    {
+      "path": "frontend/app/components/CourseTaskMistakeButton.tsx",
+      "bytes": 467,
+      "sha256": "dd41f4943e775c6eb9b562615d139c60bdf0e6e2006766ff52ad77b4ae8ebe67"
+    },
+    {
+      "path": "frontend/app/components/CourseTopicsView.tsx",
+      "bytes": 5185,
+      "sha256": "fed5b0de33de75b161358ab1e5208823defa6ea5bc7539911c7fd4b86ac2b500"
+    },
+    {
+      "path": "frontend/app/components/CourseTranslationHistory.tsx",
+      "bytes": 5150,
+      "sha256": "f4ff7637a4e850b082d8a9b1ae97a8f4b9eed31b111ad96b7ef9602d94bae260"
+    },
+    {
+      "path": "frontend/app/components/CourseVocabulary.tsx",
+      "bytes": 13422,
+      "sha256": "3f4ce41ba09adce4d3999a03a060a5745fbe37bf82854a40d92a7115da101df3"
+    },
+    {
+      "path": "frontend/app/components/CourseWelcome.tsx",
+      "bytes": 8543,
+      "sha256": "75cf93bf4e12cd4b1cdc0c402c5a563911dab88e8001ffa74ff06a50da108a65"
+    },
+    {
+      "path": "frontend/app/components/HomeworkAnswerComparison.tsx",
+      "bytes": 1216,
+      "sha256": "7d5a4ee9ba7bd75c850a22c621bd230c6c59216ce8c89540ad890efc2f306ca2"
+    },
+    {
+      "path": "frontend/app/components/HomeworkQuestion.tsx",
+      "bytes": 2693,
+      "sha256": "562c1b78b68f0a96040f049e47a8376e0f55cb0e9fa214d5711d9d6629df3182"
+    },
+    {
+      "path": "frontend/app/components/IssueReports.tsx",
+      "bytes": 13394,
+      "sha256": "6cbfc02368679a22a18d7db350cff1643a3ea19ee4b71191225f58ddbe19401d"
+    },
+    {
+      "path": "frontend/app/components/LearnerProfileSettings.tsx",
+      "bytes": 5165,
+      "sha256": "d1a9495656a5d0b12956dee6f29e6103ccefcb245fdb1f9a3d1eddf37fba396c"
+    },
+    {
+      "path": "frontend/app/components/MistakeExplanationText.tsx",
+      "bytes": 2473,
+      "sha256": "9680e11e6b3bff055d5f3250ae6cd31cfcb07ad1bca69862870aa9bba112cf59"
+    },
+    {
+      "path": "frontend/app/components/ReadingAloudExercise.tsx",
+      "bytes": 6380,
+      "sha256": "6f6b857c1b2beb554d04fc733b0d89eb8c071d7f148b899caf5965bb3cde9028"
+    },
+    {
+      "path": "frontend/app/components/ReadingDictation.tsx",
+      "bytes": 5680,
+      "sha256": "4a3497266839fcf9b1e22788a1b2a30b6a4e3ee35147d97ae1bd7edff0cefc57"
+    },
+    {
+      "path": "frontend/app/components/SettingsPanel.tsx",
+      "bytes": 1904,
+      "sha256": "3229a4118ad410ea3f5619cf30cf79d89451ff37cc332caaba2c77c780c42c8b"
+    },
+    {
+      "path": "frontend/app/components/SlovakKeyboard.tsx",
+      "bytes": 3281,
+      "sha256": "b51a0aa80ea0c9745216a9367b1c337be178fc867333fd9dddb5bd09b08c78e3"
+    },
+    {
+      "path": "frontend/app/data/a1CefrCoverage.ts",
+      "bytes": 12366,
+      "sha256": "32f06008b0d2e84066b26e28f0779797fbae87ba09e25354adf37723cb1b541c"
+    },
+    {
+      "path": "frontend/app/data/a1Course.ts",
+      "bytes": 934,
+      "sha256": "d4fbebd5b373bad4ae45dce7e8b91f4ebe5396d3793172334a4d2cfb3f4d7c2a"
+    },
+    {
+      "path": "frontend/app/data/a1CourseRoadmap.ts",
+      "bytes": 15302,
+      "sha256": "72cc753ded9df48477be8815f022ef3bc1ce4e42a638b07db4a3093877d12e06"
+    },
+    {
+      "path": "frontend/app/data/additionalVocabulary.ts",
+      "bytes": 2206,
+      "sha256": "a504ab361bfc0d5a384225a413c07dace1d14b3b052c4fd161cc381751f67e4e"
+    },
+    {
+      "path": "frontend/app/data/additionalVocabularyCatalog.json",
+      "bytes": 628826,
+      "sha256": "e8e3c3ad4de80c04caa1a104ec87eb3927cb1b6b2a92efa5e76dde2e969b86b1"
+    },
+    {
+      "path": "frontend/app/data/courseAnswerBounds.ts",
+      "bytes": 334,
+      "sha256": "cd0ad75d55a6448ed6c9cb69e64f260ce1499182ddfcaf580e08ed942af74e41"
+    },
+    {
+      "path": "frontend/app/data/courseEngine.ts",
+      "bytes": 1734,
+      "sha256": "7cf4f04620e2a0b92837100d7535bce9017bdcbb9c19e8e7ac57bc5bcf11f900"
+    },
+    {
+      "path": "frontend/app/data/courseGeneration.ts",
+      "bytes": 9724,
+      "sha256": "2e9b4bc5f971702f518c9ac814eed9b9395ca4ea7a72d94a765996003d7f43f9"
+    },
+    {
+      "path": "frontend/app/data/courseGenerationScope.ts",
+      "bytes": 5748,
+      "sha256": "3254aaa1f7e2a288ec093a36c821a6d399a059751b3389e5221930eee005185b"
+    },
+    {
+      "path": "frontend/app/data/courseLevelState.ts",
+      "bytes": 3290,
+      "sha256": "70b6e589f4ee7c65e889e9c0afa0a7792a5ca6b626444ffb152e5b15a8f3c8e9"
+    },
+    {
+      "path": "frontend/app/data/coursePositionCatalog.ts",
+      "bytes": 178,
+      "sha256": "b75d32b6671d6198dcb0a4072ffa17ad674cd4604a8b696563e623ebb7c6f1ad"
+    },
+    {
+      "path": "frontend/app/data/coursePractice.ts",
+      "bytes": 11721,
+      "sha256": "ac32fcd3563c957bef2db2ff2b96b8b77d67e1e81fb8cf514bb2ef093982ddd1"
+    },
+    {
+      "path": "frontend/app/data/courseProgress.ts",
+      "bytes": 8762,
+      "sha256": "9133e33f123468ef8e009c1fd7846b3154034191cb4fd1461c193caaf93cba36"
+    },
+    {
+      "path": "frontend/app/data/courseScoring.ts",
+      "bytes": 371,
+      "sha256": "7c60128f79a047de7d430e5ec67ed5e5700955e83822590a009c00418ff2bfc7"
+    },
+    {
+      "path": "frontend/app/data/courseSessionPosition.ts",
+      "bytes": 1102,
+      "sha256": "f38d565dba2562c9dc9c2f10358ebbbdfcddbcf440104619e499bb3c20f78019"
+    },
+    {
+      "path": "frontend/app/data/courseStats.ts",
+      "bytes": 6090,
+      "sha256": "212f9cacd64fd391032d1085daf2cb476a7484dcb23356e48e99704f9e99df90"
+    },
+    {
+      "path": "frontend/app/data/courseTaskDisplay.ts",
+      "bytes": 387,
+      "sha256": "76cd43f65a50c03d146546ccb20352ff864bc9b0e9364bce04bce18c13699ed7"
+    },
+    {
+      "path": "frontend/app/data/courseTaskPacks.ts",
+      "bytes": 219,
+      "sha256": "cc6fdf31b39eba327b252d7a68bbc5c24b0a1620f8845fd03d19f636558c1204"
+    },
+    {
+      "path": "frontend/app/data/courseTypes.ts",
+      "bytes": 2896,
+      "sha256": "d918d2792b30c004e2468a338e209ba9dd7fcc8d04d2da70f44b618d132b2acd"
+    },
+    {
+      "path": "frontend/app/data/courseValidation.ts",
+      "bytes": 9426,
+      "sha256": "274ef5d3b886f17e90bd9f452cc8b06c9e202f87e45a460b251d800450c4bf17"
+    },
+    {
+      "path": "frontend/app/data/courseVocabulary.ts",
+      "bytes": 7385,
+      "sha256": "5facba77007d6a143d8ef4f5cf49c2b3c579a49ecb11b7e53ce9720ce0f05a97"
+    },
+    {
+      "path": "frontend/app/data/courseVocabularySections.json",
+      "bytes": 45630,
+      "sha256": "ee2f139b5b5aa601aa8c70fd5bcde244bbe70ca0561d5b1fb070e356080620f0"
+    },
+    {
+      "path": "frontend/app/data/frequentMistakeTopics.ts",
+      "bytes": 1991,
+      "sha256": "85f610b0ad429e7cc5cbd30b042ef6851527cbd22654b642be870d29ef9e43f5"
+    },
+    {
+      "path": "frontend/app/data/homeworkPlanning.ts",
+      "bytes": 5874,
+      "sha256": "ef372d376bbd5916b62f3d24bff3ec96ec5d7559ab32137157d2e7d5b3bf9d53"
+    },
+    {
+      "path": "frontend/app/data/homeworkReview.ts",
+      "bytes": 2124,
+      "sha256": "48bd152e45b312ef949d763be4cafa368ad75a6ac1b78aa2489ba316de9e3be8"
+    },
+    {
+      "path": "frontend/app/data/lazyCourseLoader.ts",
+      "bytes": 430,
+      "sha256": "524739a34d8adcceaea31abc8afb01764b32e0efa15018c3e7d9013680a7579a"
+    },
+    {
+      "path": "frontend/app/data/learningMode.ts",
+      "bytes": 1989,
+      "sha256": "0e16577daffe6091cd3b2a74ecdc91202fe7c99e7ca6f211c2398c115a58bfc8"
+    },
+    {
+      "path": "frontend/app/data/liveLearning.ts",
+      "bytes": 8288,
+      "sha256": "3e52634f0a8f4bb4107a009fca8a8f4cf84ff49383e23f0d61699e915d7b4ecb"
+    },
+    {
+      "path": "frontend/app/data/mistakeExplanation.ts",
+      "bytes": 2789,
+      "sha256": "405a944ba1de2413eaf58188f3a3640745f197e63f7061735ecd6a68f108544c"
+    },
+    {
+      "path": "frontend/app/data/mistakeReviewContext.ts",
+      "bytes": 1385,
+      "sha256": "169f726427af21b59e6b8923c4f444f44486eefc6cb2d2aefe8db9d502763328"
+    },
+    {
+      "path": "frontend/app/data/mistakeReviewForm.ts",
+      "bytes": 1555,
+      "sha256": "0cf31ed048d5ba06ad7391743bd338ad6b722b0772ba5ad6f3eedbcce954b610"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/index.ts",
+      "bytes": 3105,
+      "sha256": "1957f1dde6830047657a8cea7376e932bbcbbc6b14fb8adf2fb58e35744a10b9"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessonFactory.ts",
+      "bytes": 1994,
+      "sha256": "37eb38eba64b44f2d1b50622f695da185648b67df8718226a2e0312109a3af26"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/communication-repair.ts",
+      "bytes": 20819,
+      "sha256": "fa68e701df36495a7e60b2557d70b522a0d75e0c8a7a2b981362de5d1655a9cd"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/days-and-months.ts",
+      "bytes": 17578,
+      "sha256": "99a5fa9bbb443acdcddfca0f6da47e456692e95df7cff9305dadb6b6fb4dabb2"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/diphthongs.ts",
+      "bytes": 18604,
+      "sha256": "cbd06cdba7e73849b6db44b935e3a5ad46a3ebffe6c6b406b51601482b15348f"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/greetings.ts",
+      "bytes": 20338,
+      "sha256": "7ad7fe5c7197b87a4b94638091baa86a1c4569e13414dfd000f024788df78579"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/introductions.ts",
+      "bytes": 18886,
+      "sha256": "8154d2468b77af7e83cdb091150ddb8250950f4de103113ff6994e9db75c3abc"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/long-short-vowels.ts",
+      "bytes": 17664,
+      "sha256": "342bf43810b76ad65381487605884a64a732f49765342941249a13350fd726c6"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/numbers.ts",
+      "bytes": 19984,
+      "sha256": "3d66296fa77c19519421ce1c4c2809038687c1c829859c5d5207c392380165f3"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/personal-pronouns.ts",
+      "bytes": 18977,
+      "sha256": "f7c58ee98eb7401c85fac3435b7007c44b04f0d71f0e5b70b8535172444ed8db"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/question-words.ts",
+      "bytes": 18027,
+      "sha256": "4b1b4a79cb32db736c3255b302261043a38b8c47386d2423c07b8d7783baf2b4"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/rhythmic-law.ts",
+      "bytes": 22825,
+      "sha256": "e4eab69a0ec82de4c011b543f0067943201102de403b4d015eb7d62b3d1a8a05"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/slovak-alphabet-pronunciation.ts",
+      "bytes": 19073,
+      "sha256": "61b66c9f479d7f08fddd01fcd7d65227c7e8bab26f4ad7c88d53b920ea645c26"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/soft-hard-consonants.ts",
+      "bytes": 20900,
+      "sha256": "6ca28dfc9e68b162ebb752dde5b121689ed37bbeb172df09b29698a3ab1c6720"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/verb-byt.ts",
+      "bytes": 17243,
+      "sha256": "21130d9f1f257f22448a8d8fb2fe31d2c184c5abb9a52c198fc98d718fafe7b6"
+    },
+    {
+      "path": "frontend/app/data/modules/module1/lessons/word-stress.ts",
+      "bytes": 22309,
+      "sha256": "8e5d0f34783769b880b22139b40a04648eae440e7e462f8cf843948e13196254"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/index.ts",
+      "bytes": 2061,
+      "sha256": "a36164191aafa007d6d8025ec6a70a1887037cc9663d0c1fe0c9fee921e5c589"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessonFactory.ts",
+      "bytes": 2219,
+      "sha256": "2538fb93fb70e23788271e59fab74a485af201b6fd5043e571915f39f1824b4d"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/feminine-nouns.ts",
+      "bytes": 21701,
+      "sha256": "f3b396a8be69e42964fc9b40ad57dd43a040a418e7613d872101716eace3da5b"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/masculine-nouns.ts",
+      "bytes": 22345,
+      "sha256": "624492aba5487775ad34359590f279dec98afee41c240da7237083a9777efb2c"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/neuter-nouns.ts",
+      "bytes": 22395,
+      "sha256": "1764a64fcb273374976e13d6b9eaa99442f3928084ec53dadea75d4d85c0b63e"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/noun-endings.ts",
+      "bytes": 22286,
+      "sha256": "9e9760ab503ff5a4157ee7380d459f75b043dbca7765bd7736eff63fbece29ac"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/noun-number.ts",
+      "bytes": 24712,
+      "sha256": "b88b682ea396ddb0bf38f75006e62381734015cbf34462245de48d18e072df3a"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/presence-absence.ts",
+      "bytes": 24190,
+      "sha256": "0654cd444f8727c26eb47584e73ffb0e3c960690e315a8f8a8eb13c2d1ef52d8"
+    },
+    {
+      "path": "frontend/app/data/modules/module2/lessons/who-what-is-it.ts",
+      "bytes": 24402,
+      "sha256": "4caedd0aadfd0e287b79ec93fcd0ca203a3cafabe23c4364602d1a16098f98bd"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/index.ts",
+      "bytes": 2036,
+      "sha256": "43ad81872d03d85350e2e06e7de15e9109e6dc5a82067366cfe157c048277f49"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessonFactory.ts",
+      "bytes": 1648,
+      "sha256": "3a5d208e02b71c1328ca77fbf014cb5c04dfc6443aa8377c6d9a0d956c5b00a7"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/adjective-gender.ts",
+      "bytes": 21892,
+      "sha256": "6597b419a8992c36bfb1c4bdf4e19fea712a4ea9b9d90f7f3ae1bfa300d2130b"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/adjective-plural.ts",
+      "bytes": 24245,
+      "sha256": "c933a28731e82c02630ee9c031fb549adefa7474e2b3db36833b86292828157e"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/basic-connectors.ts",
+      "bytes": 26618,
+      "sha256": "6990ca1e610615fd75ef270808775389b2210ab5ec4b2fdd5ffa9e2cbab33283"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/basic-description.ts",
+      "bytes": 26420,
+      "sha256": "0fa0100344293645cbd056ea444cb15388f0679a5b9c7a7a31d5053bb012c14b"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/choice-contrast.ts",
+      "bytes": 24057,
+      "sha256": "67e6ec3dfbb28ce60548284d91f45f051bb97b2ddbf11dd3678cb50350ab08d8"
+    },
+    {
+      "path": "frontend/app/data/modules/module3/lessons/demonstratives-possessives.ts",
+      "bytes": 25867,
+      "sha256": "f0e0f9fab471b35dfbcc35a78ddc80d116dcf68603d1cbbcbcde014de2c19098"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/index.ts",
+      "bytes": 2507,
+      "sha256": "79cf2cbdcb26b849541a4d5ef182720e5fc3ae382a478824fa42769a42ad105d"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessonFactory.ts",
+      "bytes": 5609,
+      "sha256": "6377328c1c874cfa05ee7240985829e1e13f0fbc7a720f99196cc0dfa9c553b8"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/accusative-agreement.ts",
+      "bytes": 29582,
+      "sha256": "3b7f390ca5fe2d246a6bde29d4cfadf8c333354aa3381dd9f9a64e2a0d64cefb"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/accusative-nouns.ts",
+      "bytes": 29190,
+      "sha256": "964a00e4eedb72764fca4e00d354312ea608e23c9a8c077c94c03627b40e0409"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/dative-instrumental-models.ts",
+      "bytes": 26922,
+      "sha256": "ac23856f45ab3227a309df8eb1b3bf323d0688e836b5d031b61cff39953e0ac6"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/genitive-absence.ts",
+      "bytes": 25407,
+      "sha256": "fa92221bd1bd6aec7bbc43d0d8b4a94baea3cb89bfec0c224c7e23dbc28da726"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/genitive-do.ts",
+      "bytes": 26500,
+      "sha256": "40f7a76c508fdf30f1fbb0b1e7ef8804c8e85d83842ba1d485f125dc723c195b"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/genitive-quantity.ts",
+      "bytes": 27614,
+      "sha256": "82222166cf9ea857d5f3982c0be9579ef726257ab8aebf511f1b3ad5200bcde3"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/locative-v-na.ts",
+      "bytes": 28354,
+      "sha256": "7466a69a95a0ed2654787e45b8e0401f25b1c2f69dc4b731a3de7fd1e8f805f2"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/nominative.ts",
+      "bytes": 27582,
+      "sha256": "7d2330cc212c55da2f5e9b7d377a8038d2366fcaec9152bc66e8b4d017f41a6c"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/preposition-government.ts",
+      "bytes": 28016,
+      "sha256": "03e251178a2a08ce99b817889255da3dbc4fdf8faccd725956eb5487059a6cbf"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/simple-route.ts",
+      "bytes": 28384,
+      "sha256": "3d4799e96e85b64fe54e609ae45a2afecfeb714878885b06342aaf663fa0b256"
+    },
+    {
+      "path": "frontend/app/data/modules/module4/lessons/where-direction-origin.ts",
+      "bytes": 29056,
+      "sha256": "030906ae6e301fe1d09a4be55cacda95ea1ba1294d43f841ec74be089f981445"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/index.ts",
+      "bytes": 2452,
+      "sha256": "f25d01312f997adbd0197d5cc8ce58da3f84fef48f6ed711dfa2d64eec735a3c"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/basic-imperative.ts",
+      "bytes": 19674,
+      "sha256": "46d982a211cba68d97e6453043a2d96e255b05a057f0a5b81b9f40dbfc4e4060"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/chciet-infinitive.ts",
+      "bytes": 20789,
+      "sha256": "dd231c1b8cb6d8d989e1f3e94c6be844b1623993053483eef5e3116c95468eea"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/irregular-verbs.ts",
+      "bytes": 26910,
+      "sha256": "86520bbe9f991e171f3f1c600c561fe65d72847a312c35ed675f30659874c341"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/moct-infinitive.ts",
+      "bytes": 21236,
+      "sha256": "66e28d133abc95b4444470945d24c28e616d6dfaea155875645fc9500f47db2e"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/modal-questions-negation.ts",
+      "bytes": 21625,
+      "sha256": "edea050c94a42a73c6f03c99af6219e669ef592497b49d6c2a935442de18fe2f"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/musiet-infinitive.ts",
+      "bytes": 21893,
+      "sha256": "ddc070be349c7b129b90de1d14c42dbb1cec322303fa55031b3bc430fe1f1f36"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/polite-requests.ts",
+      "bytes": 20923,
+      "sha256": "aa5278b1f343d4a58b505ca343554564b7e5aa1af3c9df9e5d4b3d63ea936030"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/present-tense.ts",
+      "bytes": 29117,
+      "sha256": "0d827d3f858845e642a823880227c7ffb7df244f5f169211fa7fd30845bc762c"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/reflexive-sa-si.ts",
+      "bytes": 28946,
+      "sha256": "b2d8b101ab61141955b0a8fb711fd6607cd7365ead3c0d82cbfb81bb80792f4a"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/vediet-infinitive.ts",
+      "bytes": 22034,
+      "sha256": "87cd232794d1baca70171987b5459ad1be9409cfb89ffed7f49440b1b416490e"
+    },
+    {
+      "path": "frontend/app/data/modules/module5/lessons/verb-negation-questions.ts",
+      "bytes": 27064,
+      "sha256": "9dd0fe2b9cfa845dbc6fdae7c97ead2a5686da0b48377ece1c434a492e74710e"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/index.ts",
+      "bytes": 3053,
+      "sha256": "d932ba67549fffa51857fdc912776c804d2dc8e45a460c3f87836fd45e0fe346"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/city-places.ts",
+      "bytes": 25596,
+      "sha256": "c8088205cec8dad0bb146916ca45ceb833e186493442b7f0a98c0a38eafc32d2"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/family.ts",
+      "bytes": 26178,
+      "sha256": "9cd7e94f5f57540291662b90f421cd3a29bc5f3a3861c903d6d2a67236e10b37"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/food.ts",
+      "bytes": 26571,
+      "sha256": "cce7635e0642bf00494711c36ee1de8665c93f01bc54074969f02825737bc9a5"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/forms-contact-details.ts",
+      "bytes": 24645,
+      "sha256": "f29cf7f7cdb1452446c01778765d2860361151118db2146b8ee745be8e8f5d32"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/health.ts",
+      "bytes": 23331,
+      "sha256": "b10441d453c4cbfbebbe3ebae39269afe7244d297e256152047e332701b8358e"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/hobbies.ts",
+      "bytes": 27276,
+      "sha256": "a95a89daa3ab948d82239c470da41646f12a29279fbe94f987b4054a114890b5"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/home.ts",
+      "bytes": 25513,
+      "sha256": "800bfdb89af9dd99038fea045542aac53efa5a2f8b992341c44097b7f63d75d9"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/meeting-schedule.ts",
+      "bytes": 25408,
+      "sha256": "74f9f1d1206d5fcc844368ea648251e16cc24867a4d697fd9c00b37e96465dc7"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/notices-menus-timetables.ts",
+      "bytes": 25075,
+      "sha256": "6d898d39fe2d0b93c63a2245b77f38675d84539f27cfdcb6d8a7e076040681a0"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/people-description.ts",
+      "bytes": 23451,
+      "sha256": "49b49cd21f80932ca32e7770e872592095f34014490946060cfaa2036a635601"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/personal-message.ts",
+      "bytes": 27636,
+      "sha256": "734d6b89f7db351adce7109b89c57913295da1c7eee271220de7664ab95a46cc"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/restaurant.ts",
+      "bytes": 27465,
+      "sha256": "be645ea255dbbc48c3fb44a14a0dd92344345cad5d5f4d89af7e558ef325cfb3"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/shopping.ts",
+      "bytes": 26512,
+      "sha256": "aac1f7f8773084ceaf20c04a92b330528966f3f614efa444ad6e0ff7093849f9"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/short-listening.ts",
+      "bytes": 27738,
+      "sha256": "0e0708ac5e947e5fef36e0aa20f7c5bb7910822b947d26c9db7f063f36212a90"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/time-routine.ts",
+      "bytes": 24426,
+      "sha256": "89909f166a379da46e7855786ea7e4381d7601f15ed9cd488f6410c9bfb45cc4"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/transport.ts",
+      "bytes": 28091,
+      "sha256": "a7285121ae16accdc41b6814af5ed087e8a706a89cf5d7442c9f692563997219"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/weather-clothes.ts",
+      "bytes": 24289,
+      "sha256": "0e9f4e5d4617efe3b535d156bbc841297e25c8b0ca69a60756acbbeef292d682"
+    },
+    {
+      "path": "frontend/app/data/modules/module6/lessons/work-study.ts",
+      "bytes": 26424,
+      "sha256": "8c92af0e97a1eda924de24ff9d5183ebdc95d4ac62e9ebfb67eba517c6a20f78"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/index.ts",
+      "bytes": 2959,
+      "sha256": "38810dd08da74ee3b4468fd2bcec9193b61f029a5601a85705280d9d62b50472"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/future-budem.ts",
+      "bytes": 24469,
+      "sha256": "557d0b5b5da93867eb8850193972b4657bb4ad8dfcb3da9bf4aaa3b0faa62ffa"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/future-questions-negation.ts",
+      "bytes": 24439,
+      "sha256": "8d9972fd0a00c4e08b8365f8a2f063580f895301c49dbc415664e20e21308063"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/invitation-arrangement.ts",
+      "bytes": 24014,
+      "sha256": "701975d6caf6c672480c3965ee10ce77791445e6bcb7972df41104ffe408b7b7"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/past-frequent.ts",
+      "bytes": 25002,
+      "sha256": "af1fbb9f498e12dba70bb78295f28c51fcf8c3154136f714115983f61c29d210"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/past-regular.ts",
+      "bytes": 26098,
+      "sha256": "3f0aa6b58ff5929a50f3036ff36dda37c1fbbd0b040a03c32e72a9c159acf0c4"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/yesterday-today-tomorrow.ts",
+      "bytes": 23893,
+      "sha256": "2fdef5968340e2b93377bd315099cb1d47e0104c65643e9c9eac092d47a0373e"
+    },
+    {
+      "path": "frontend/app/data/modules/module7/lessons/yesterday.ts",
+      "bytes": 25168,
+      "sha256": "13197a0e31fc4a18bce8b3c4e5462c5f148193e5a5f544096921ebb7d40c031a"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/index.ts",
+      "bytes": 3220,
+      "sha256": "ec3465c59ed6f1a26d93f803eb3036f78c8ded9514c14e863bf5c392cabf930e"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/a1-scenarios.ts",
+      "bytes": 25020,
+      "sha256": "a6b3d1fd06e4d4e5d720fb5cc2c2d46cec57bb259b24768337833dd2788868a8"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/everyday-task.ts",
+      "bytes": 22009,
+      "sha256": "58c58a3bcdba7fd029a414f7ae066a2e771b282f39304c8abfe66e9d06ea86d7"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/repair-strategies.ts",
+      "bytes": 23118,
+      "sha256": "122f7778eb2850c1a454ff7c0d38f12a2ecfb296c709512572cd420e6baf17e1"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/simple-mediation.ts",
+      "bytes": 22633,
+      "sha256": "7899a236e7eecf58579ad3cc62e8d24ea68655e9cd2959dbb892ab4a2f60a29c"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/social-etiquette.ts",
+      "bytes": 21804,
+      "sha256": "ad90057338ba6093d3c9458a588ada8ebc6e1e5817cfea48550fbec83aacfee1"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/supported-dialogue.ts",
+      "bytes": 22287,
+      "sha256": "6c3163ad74abdedc6f09e8ac36f4846b00ab03a23cd8fbb15725d587f0b87483"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/understand-message.ts",
+      "bytes": 21434,
+      "sha256": "2bed7e75eda65edf4152b35a609414047e3e658cfbe275379c3b0f14c6197dee"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/voice-description.ts",
+      "bytes": 22771,
+      "sha256": "eed5a9efc808532ef38825f2143a1c8c6809543eaa09e18787714ecb1bae0490"
+    },
+    {
+      "path": "frontend/app/data/modules/module8/lessons/written-profile.ts",
+      "bytes": 24453,
+      "sha256": "f243834e271a6869ae26ad1a6655010fea949ddbdeda81ab16c2c09780482e85"
+    },
+    {
+      "path": "frontend/app/data/modules/moduleFactory.ts",
+      "bytes": 3781,
+      "sha256": "cacb2483dccb019cfab72513dc08807e47c6ada380b64056a21dd076fbd9bd16"
+    },
+    {
+      "path": "frontend/app/data/modules/plannedLessonFactory.ts",
+      "bytes": 4523,
+      "sha256": "859674b1b21e52ce8764fd72977f243a62f1b6bb7b5399011763ebebca26f1f8"
+    },
+    {
+      "path": "frontend/app/data/personalizeCourse.ts",
+      "bytes": 1790,
+      "sha256": "b2f0984a67bed6a5fe6c33878c8b6a04a1d7a209bb740993a2765e7a896ab1aa"
+    },
+    {
+      "path": "frontend/app/data/practiceAttempts.ts",
+      "bytes": 758,
+      "sha256": "4c0fef8b8d5b26eb3d10bc02ca3dec85b49d5175df2b307861aaf025bdbf578f"
+    },
+    {
+      "path": "frontend/app/data/progressMerge.ts",
+      "bytes": 228,
+      "sha256": "28c6e01bf76c36851df83a98a4a00247558ae846a900af63efb58008398900a4"
+    },
+    {
+      "path": "frontend/app/data/readingAloud.ts",
+      "bytes": 2837,
+      "sha256": "d24844f9d03f4856fc85dc874a6465ce967f186c6c3f4abd1330730e07bf0704"
+    },
+    {
+      "path": "frontend/app/data/slovakKeyboard.ts",
+      "bytes": 1539,
+      "sha256": "b6bbf250fecb4b2921c0c33e86df9515a491639cd5fb881491263523c70c6f48"
+    },
+    {
+      "path": "frontend/app/data/taskMistakes.ts",
+      "bytes": 1178,
+      "sha256": "da4eb12372c350590eae71f2d9cfd8eb44e95324a258f9e7e93b1eb729197606"
+    },
+    {
+      "path": "frontend/app/data/translationState.ts",
+      "bytes": 1009,
+      "sha256": "718d164f4c12f3f3e9880f2772b02347cd73cb7c24b35cd65a49ac05b6aaf275"
+    },
+    {
+      "path": "frontend/app/data/translationVocabulary.ts",
+      "bytes": 1693,
+      "sha256": "c21c93c88f77a05f3728ead09066c099fcf9e3462c6aaead29aab26a5257ba2c"
+    },
+    {
+      "path": "frontend/app/data/vocabularySections.ts",
+      "bytes": 2253,
+      "sha256": "6d64ef2328ee2b15458522d5e5038c39bd259d65e03b8b1b31e2749d1f82edc9"
+    },
+    {
+      "path": "frontend/app/globals.css",
+      "bytes": 172677,
+      "sha256": "0c894db283a8a6e819161c91e8f31c452d79f3b745058445f391345fd89490fb"
+    },
+    {
+      "path": "frontend/app/hooks/useCourseProgressController.ts",
+      "bytes": 10568,
+      "sha256": "306205f534d677c1365559e7a4441f36d917dd3afb4a9b861189b33fa00289b2"
+    },
+    {
+      "path": "frontend/app/hooks/useCourseScreenModel.ts",
+      "bytes": 5014,
+      "sha256": "770807eb3cc2407874cbe327540054bff8017a62c12515fcaa70ec07dd11e573"
+    },
+    {
+      "path": "frontend/app/hooks/useCourseSession.ts",
+      "bytes": 14635,
+      "sha256": "d34b66cd0819da3c9306159cfea2f986d7bea9bde65482a198826c244acb1352"
+    },
+    {
+      "path": "frontend/app/hooks/useLastCourseTask.ts",
+      "bytes": 824,
+      "sha256": "75b9094ed0d8018b7a6d35f92f076dd3ac6e6d35c7f993a8b281bd09d4284c15"
+    },
+    {
+      "path": "frontend/app/layout.tsx",
+      "bytes": 869,
+      "sha256": "ec2be8ecf38218b53279b589edccbc21cdae3331cc4d00487423448444cb0660"
+    },
+    {
+      "path": "frontend/app/lib/api.ts",
+      "bytes": 24774,
+      "sha256": "f08796ad0e6778d47204bc4346c2e1efbcfab89dc334b9718196f49bc1b5bd59"
+    },
+    {
+      "path": "frontend/app/lib/apiError.ts",
+      "bytes": 932,
+      "sha256": "5dba83a4bdaf9f3b745fdc5d34d6ef089fb1e3f967bfb870fcca6430cfb84270"
+    },
+    {
+      "path": "frontend/app/lib/appMode.ts",
+      "bytes": 357,
+      "sha256": "7dacc70936566228659c2c37e8c24b8c3df8071c840d4cb609197eb0bbfad54e"
+    },
+    {
+      "path": "frontend/app/lib/backupFile.ts",
+      "bytes": 667,
+      "sha256": "1b044a5f218bea08a3cc2fc745f149cfe71bfe805300348158ba73dfc026cb83"
+    },
+    {
+      "path": "frontend/app/lib/batchGeneration.ts",
+      "bytes": 1306,
+      "sha256": "7216130ae6acc7282b1e5a67b290cfc4ab0cdae0a04046478d2be87a662eaddc"
+    },
+    {
+      "path": "frontend/app/lib/coursePersistence.ts",
+      "bytes": 6044,
+      "sha256": "f08dc578340a0708f3bb7c04b74e91cfaa44dd846aee21b86888daeb90ddf44e"
+    },
+    {
+      "path": "frontend/app/lib/materialFile.ts",
+      "bytes": 496,
+      "sha256": "1c7652367e4713a47bbd8466cda845d7ca3d125f0ab00c9125ee96099d0f46d7"
+    },
+    {
+      "path": "frontend/app/lib/reportLocation.ts",
+      "bytes": 1916,
+      "sha256": "156b2716ae86632c5ef13c1d95d5308de0e64ee5b7306ab0b9d58f866a1640f1"
+    },
+    {
+      "path": "frontend/app/lib/request.ts",
+      "bytes": 3694,
+      "sha256": "1625567c40bf333970fa983d66755506bf7ba8bd6c786a0ae673dd9a70f7b002"
+    },
+    {
+      "path": "frontend/app/module-1/page.tsx",
+      "bytes": 116,
+      "sha256": "42a384f57cd24446febf5d37a72ab805e2bf11cadc09ba721e95a95990c39beb"
+    },
+    {
+      "path": "frontend/app/new/page.tsx",
+      "bytes": 119,
+      "sha256": "911a1d8d31ae7a5562fd0533384f9c742005977a328fdaf4ec931223ce98834d"
+    },
+    {
+      "path": "frontend/app/page.tsx",
+      "bytes": 5477,
+      "sha256": "f42ad98b2826dfc27427b897d60d5b48b6e37ca8bf87ec9b06b277d23227bbcf"
+    },
+    {
+      "path": "frontend/build-server.mjs",
+      "bytes": 1165,
+      "sha256": "f43611a3ab6b95d6d83860928e7049c443e638831e1f3888adb62c6146fe19e2"
+    },
+    {
+      "path": "frontend/next-env.d.ts",
+      "bytes": 268,
+      "sha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0"
+    },
+    {
+      "path": "frontend/next.config.ts",
+      "bytes": 855,
+      "sha256": "88453df970848aed4c40769b43dbd39bdfb74ea49e09d7a1757f7ad4ab33e605"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "bytes": 40664,
+      "sha256": "00d7fe6cb3a098bb8956bff03fcbb9e6a17780090c34666a15d3f35322be8fd4"
+    },
+    {
+      "path": "frontend/package.json",
+      "bytes": 868,
+      "sha256": "165736aead4d3ed9b48ebdbbb17cce168329492992e1a40657146024f1228d78"
+    },
+    {
+      "path": "frontend/public/audio/short-listening/bus.mp3",
+      "bytes": 25632,
+      "sha256": "11ef9d21a471cce75bb54e7ce61e64811be16381d25e1937afb625420fa64da4"
+    },
+    {
+      "path": "frontend/public/audio/short-listening/meeting.mp3",
+      "bytes": 35280,
+      "sha256": "84e568a11622efabbfb09bcef74fe770e1e5e6f93bd1ca31376cf45f461e309d"
+    },
+    {
+      "path": "frontend/public/audio/short-listening/pharmacy.mp3",
+      "bytes": 23616,
+      "sha256": "f1efb2fb6880dc86af1b1c8746a882daa82c70ad06d8824bbd35e5ef25e80a88"
+    },
+    {
+      "path": "frontend/public/backgrounds/slovak-flag-left-emblem-v2.png",
+      "bytes": 2140252,
+      "sha256": "d5619bcb8d05726b417fe2f17fc5f78f6b048902f67d4d489beb8a60900afe64"
+    },
+    {
+      "path": "frontend/public/branding/slovokrok-logo.png",
+      "bytes": 500302,
+      "sha256": "8e477e6a70057a76853f0389502ef36b34fb09d79d2b4af68306cdfcb2ec0fd2"
+    },
+    {
+      "path": "frontend/public/task-packs/slovokrok-a1-basic-v1.json",
+      "bytes": 2403390,
+      "sha256": "9cdac889e1add660992f0a92609be348b3b517e74cdc0d3333b3c1904a52b1ac"
+    },
+    {
+      "path": "frontend/tests/unit/api-request.test.mts",
+      "bytes": 13871,
+      "sha256": "0f1d6f1ca51af1cb73f4e665418423f9f0232020682c799a8e7b15bc3d93b44f"
+    },
+    {
+      "path": "frontend/tests/unit/course-persistence.test.mts",
+      "bytes": 24572,
+      "sha256": "c2352e79fdf1aae9b6993bdb9658879b048b494549f74cd3f500e2c17236ff4b"
+    },
+    {
+      "path": "frontend/tests/unit/course-task-display.test.mts",
+      "bytes": 1129,
+      "sha256": "228f97da42d88a50bd1c737439a8d91777c19756fb6fa4e64862898a4811a9b6"
+    },
+    {
+      "path": "frontend/tests/unit/learning-mode.test.mts",
+      "bytes": 7474,
+      "sha256": "5e1d14925ca08a8fe36ae01ea2a5fe7f1465f1adc43bba12e15b8cff834e04dc"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "bytes": 740,
+      "sha256": "2805b2870c5d7c32dfa1ca074bc75b4a456d81aff99e11190004fde1db4e92aa"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 682,
+      "sha256": "e559c302766bc2601b162eb4026ac7c377a51e82fe33bb1acd80b3cd11ad88f1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3541,
+      "sha256": "1f2f274dd3dc0e5016867a89cdb1a28444a54564152e64452419db97b8e9178a"
+    },
+    {
+      "path": "scripts/windows/check-repository.ps1",
+      "bytes": 4851,
+      "sha256": "ef7976dae9a9a1a7fe3a83168c90e513d384c428579bae92e3202295186367d0"
+    },
+    {
+      "path": "scripts/windows/run-backend.py",
+      "bytes": 707,
+      "sha256": "8db424b1caf141dda35b691d363da77e93d4f39856a9df257c23eb31c77f2fea"
+    },
+    {
+      "path": "scripts/windows/start-production.ps1",
+      "bytes": 12192,
+      "sha256": "6ebfd4e3caa5722adca6953656c844ddf598d0562f9b034a7e8144b15b738140"
+    },
+    {
+      "path": "setup-backend.cmd",
+      "bytes": 1005,
+      "sha256": "d5256c0e6fb9991e47efe1cec8e49a4cbe2bcb48f861a54f24841ad8a76a82cc"
+    },
+    {
+      "path": "start.cmd",
+      "bytes": 575,
+      "sha256": "a0b4f2f48f8f08a5f8450aa5cc4c36b69fdf7ffc02f7a8c72fbdc96a556e0d2f"
+    },
+    {
+      "path": "status.cmd",
+      "bytes": 250,
+      "sha256": "32ee98503ce9e9aa82402e9bde61722326a9bcd23d65d7cc94b6d320eed4e36f"
+    },
+    {
+      "path": "stop.cmd",
+      "bytes": 308,
+      "sha256": "25a5a05c3f2586c1c78223c1498146813e9f89ef8c7272b755b93d076866c816"
+    }
+  ]
+}

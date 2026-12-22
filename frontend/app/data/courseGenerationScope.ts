@@ -58,6 +58,16 @@ export function filterCourseTasks<T extends { lesson_slug: string }>(modules: Co
   return tasks.filter((task) => isCourseGenerationScopeSlug(modules, task.lesson_slug));
 }
 
+// Ordinary practice has one list, independent of the hidden generation selectors.
+// Keep previously generated section/module/progress tasks accessible as well.
+export function visibleCourseTasks<T extends { lesson_slug: string }>(modules: CourseModule[], tasks: T[], completedLessonSlugs: string[], learningMode: "online" | "offline", storageSlug: string): T[] {
+  const available = filterCourseTasks(modules, tasks);
+  if (learningMode === "online") return available.filter((task) => task.lesson_slug === storageSlug);
+  const lessonSlugs = new Set(modules.flatMap((module) => module.lessons.map((lesson) => lesson.slug)));
+  const completed = new Set(completedLessonSlugs);
+  return available.filter((task) => !lessonSlugs.has(task.lesson_slug) || completed.has(task.lesson_slug));
+}
+
 export function clearCourseMistakes<T extends { lessonSlug: string }>(modules: CourseModule[], mistakes: Record<string, T>): Record<string, T> {
   return Object.fromEntries(Object.entries(mistakes).filter(([, mistake]) => !isCourseGenerationScopeSlug(modules, mistake.lessonSlug)));
 }

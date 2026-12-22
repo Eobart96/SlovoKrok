@@ -56,4 +56,3 @@ const lessonGroups = [
 ];
 
 export const module7 = definePlannedModule({ planned: plannedModule, lessonGroups });
-export const module7Lessons = module7.lessons;

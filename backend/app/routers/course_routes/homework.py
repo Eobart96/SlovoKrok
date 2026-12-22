@@ -35,8 +35,7 @@ def normalize_homework_sequence_separators(answer: str) -> str:
     return SEQUENCE_SEPARATOR_RE.sub(" → ", answer.strip())
 
 
-def _homework_response(db: Session, homework: CourseHomework) -> CourseHomeworkResponse:
-    attempt = db.scalar(select(CourseHomeworkAttempt).where(CourseHomeworkAttempt.homework_id == homework.id).order_by(CourseHomeworkAttempt.id.desc()))
+def _homework_response(homework: CourseHomework, attempt: CourseHomeworkAttempt | None) -> CourseHomeworkResponse:
     return CourseHomeworkResponse(
         id=homework.id, lesson_slug=homework.lesson_slug, lesson_title=homework.lesson_title,
         title=homework.title, description=homework.description, focus_category=homework.focus_category,
@@ -47,7 +46,9 @@ def _homework_response(db: Session, homework: CourseHomework) -> CourseHomeworkR
 
 @router.get("/homework", response_model=list[CourseHomeworkResponse])
 def list_course_homework(db: Session = Depends(get_db)) -> list[CourseHomeworkResponse]:
-    return [_homework_response(db, item) for item in db.scalars(select(CourseHomework).order_by(CourseHomework.id.desc())).all()]
+    latest = select(CourseHomeworkAttempt.homework_id, func.max(CourseHomeworkAttempt.id).label("attempt_id")).group_by(CourseHomeworkAttempt.homework_id).subquery()
+    query = select(CourseHomework, CourseHomeworkAttempt).outerjoin(latest, latest.c.homework_id == CourseHomework.id).outerjoin(CourseHomeworkAttempt, CourseHomeworkAttempt.id == latest.c.attempt_id).order_by(CourseHomework.id.desc())
+    return [_homework_response(item, attempt) for item, attempt in db.execute(query).all()]
 
 
 @router.post("/homework", response_model=CourseHomeworkResponse)
@@ -91,7 +92,8 @@ def generate_course_homework(request: CourseHomeworkGenerateRequest, db: Session
 Не называй слова «изученными» или «неизученными» и не требуй использовать слова только из выбранной темы.
 Если в ответе нужна цепочка, разреши соединять элементы стрелкой, дефисом или тире и явно укажи это в условии.
 Верни только JSON: {{"title":"короткое название","description":"понятная инструкция по-русски","focus_category":"навык или правило","reference_answer":"один полный образец правильного ответа по-словацки для офлайн-проверки"}}"""
-    generated = invoke_tutor(lambda: parse_homework_generation(provider.respond(build_tutor_context(get_settings(), prompt, course_level=course_level_for_slug(request.lesson_slug)))))
+    context = replace(build_tutor_context(get_settings(), prompt, course_level=course_level_for_slug(request.lesson_slug)), is_generation=True)
+    generated = invoke_tutor(lambda: parse_homework_generation(provider.respond(context)))
     normalize_description = lambda text: " ".join(text.casefold().split())
     if any(normalize_description(generated.description) == normalize_description(item.description) for item in recent):
         raise HTTPException(status_code=502, detail="ИИ повторил прежнее домашнее задание. Попробуйте создать новое.")
@@ -99,7 +101,8 @@ def generate_course_homework(request: CourseHomeworkGenerateRequest, db: Session
     db.add(homework)
     commit_course_change(db)
     db.refresh(homework)
-    return _homework_response(db, homework)
+    attempt = db.scalar(select(CourseHomeworkAttempt).where(CourseHomeworkAttempt.homework_id == homework.id).order_by(CourseHomeworkAttempt.id.desc()).limit(1))
+    return _homework_response(homework, attempt)
 
 
 @router.post("/homework/{homework_id}/submit", response_model=CourseHomeworkAttemptResponse)

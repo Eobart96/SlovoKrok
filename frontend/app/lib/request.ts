@@ -1,4 +1,5 @@
 import { ApiError, ApiRequestError, apiErrorMessage } from "./apiError.ts";
+import { browserLearningMode, learningModeChangedEvent, requestUsesAi } from "../data/learningMode.ts";
 
 export const defaultRequestTimeoutMs = 30_000;
 export const aiRequestTimeoutMs = 310_000;
@@ -14,9 +15,19 @@ export function apiRequestUrl(path: string, isBrowser = typeof window !== "undef
 }
 
 export async function requestJson<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+  const ai = typeof window !== "undefined" && requestUsesAi(path, init);
+  if (ai && browserLearningMode() !== "online") throw new Error("ИИ отключён. Его функции доступны только в тестовом режиме ИИ.");
   const { timeoutMs = defaultRequestTimeoutMs, signal: callerSignal, ...fetchInit } = init;
   const controller = new AbortController();
   let timedOut = false;
+  let modeCancelled = false;
+  const cancelWhenOffline = () => {
+    if (browserLearningMode() !== "online") { modeCancelled = true; controller.abort(); }
+  };
+  if (ai) {
+    window.addEventListener(learningModeChangedEvent, cancelWhenOffline);
+    window.addEventListener("storage", cancelWhenOffline);
+  }
   const cancelFromCaller = () => controller.abort(callerSignal?.reason);
 
   if (callerSignal?.aborted) cancelFromCaller();
@@ -37,7 +48,7 @@ export async function requestJson<T>(path: string, init: ApiRequestInit = {}): P
       });
     } catch (error) {
       if (timedOut) throw new ApiRequestError("Сервер не ответил вовремя. Попробуйте ещё раз.", "timeout", error);
-      if (callerSignal?.aborted) throw new ApiRequestError("Запрос отменён.", "cancelled", error);
+      if (modeCancelled || callerSignal?.aborted) throw new ApiRequestError("Запрос отменён.", "cancelled", error);
       throw new ApiRequestError("Не удалось связаться с локальным сервером.", "network", error);
     }
     if (!response.ok) {
@@ -45,14 +56,20 @@ export async function requestJson<T>(path: string, init: ApiRequestInit = {}): P
       throw new ApiError(apiErrorMessage(body, response.status), response.status, body);
     }
     try {
-      return await response.json() as T;
+      const result = await response.json() as T;
+      if (modeCancelled) throw new ApiRequestError("Запрос отменён.", "cancelled");
+      return result;
     } catch (error) {
       if (timedOut) throw new ApiRequestError("Сервер не ответил вовремя. Попробуйте ещё раз.", "timeout", error);
-      if (callerSignal?.aborted) throw new ApiRequestError("Запрос отменён.", "cancelled", error);
+      if (modeCancelled || callerSignal?.aborted) throw new ApiRequestError("Запрос отменён.", "cancelled", error);
       throw new ApiRequestError("Локальный сервер вернул некорректный ответ.", "invalid-response", error);
     }
   } finally {
     globalThis.clearTimeout(timeout);
     callerSignal?.removeEventListener("abort", cancelFromCaller);
+    if (ai) {
+      window.removeEventListener(learningModeChangedEvent, cancelWhenOffline);
+      window.removeEventListener("storage", cancelWhenOffline);
+    }
   }
 }

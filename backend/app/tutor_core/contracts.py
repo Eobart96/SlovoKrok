@@ -31,6 +31,7 @@ class StrictAIModel(BaseModel):
 class TutorContext:
     prompt: str
     response_schema: dict | None = None
+    is_generation: bool = False
 
 
 class TutorProvider(Protocol):

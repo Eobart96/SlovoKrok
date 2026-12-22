@@ -143,6 +143,19 @@ function distributePracticeOptionPositions(lessonSlug: string, practices: StepPr
   });
 }
 
+export function buildStepPractices(lesson: CourseLesson): StepPractice[] {
+  return distributePracticeOptionPositions(lesson.slug, lesson.stepPractices);
+}
+
+export function buildKnowledgeChecks(lesson: CourseLesson): CourseLesson["knowledgeChecks"] {
+  const previousPositions = new Map<number, number>();
+  return lesson.knowledgeChecks.map((check) => {
+    const position = variedOptionPosition(`${lesson.slug}:${check.id}`, check.options.length, previousPositions.get(check.options.length));
+    previousPositions.set(check.options.length, position);
+    return { ...check, options: moveAnswerToPosition(check.options, check.answer, position) };
+  });
+}
+
 export function buildReinforcementPractices(lesson: CourseLesson): StepPractice[] {
   if (lesson.reinforcementPractices?.length) {
     return distributePracticeOptionPositions(lesson.slug, lesson.reinforcementPractices);
@@ -202,7 +215,8 @@ export function buildModuleFinalQuestions(lessons: CourseLesson[]): ModuleFinalQ
   const usedAnswers = new Set<string>();
   const questions = lessons.flatMap((lesson) => {
     const selected: ModuleFinalQuestion[] = [];
-    const candidates = [lesson.knowledgeChecks[0], lesson.finalChecks[0], ...lesson.knowledgeChecks.slice(1), ...lesson.finalChecks.slice(1)].filter(Boolean);
+    const baseFinalChecks = lesson.finalChecks.filter((check) => !lesson.moduleFinalExtraIds?.includes(check.id));
+    const candidates = [lesson.knowledgeChecks[0], baseFinalChecks[0], ...lesson.knowledgeChecks.slice(1), ...baseFinalChecks.slice(1)].filter(Boolean);
     for (const question of candidates) {
       const answerKey = normalizeAnswer(question.answer);
       if (!answerKey || usedAnswers.has(answerKey)) continue;
@@ -212,6 +226,12 @@ export function buildModuleFinalQuestions(lessons: CourseLesson[]): ModuleFinalQ
     }
     return selected;
   });
+  // Append after ALL historical selections, so their IDs, answer de-duplication
+  // and displayed option positions remain unchanged for saved attempts.
+  for (const lesson of lessons) for (const id of lesson.moduleFinalExtraIds ?? []) {
+    const check = lesson.finalChecks.find((question) => question.id === id);
+    if (check) questions.push({ ...check, lessonSlug: lesson.slug, lessonTitle: lesson.title });
+  }
   const previousPositions = new Map<number, number>();
   const moduleKey = lessons.map((lesson) => lesson.slug).join(":");
   return questions.map((question) => {

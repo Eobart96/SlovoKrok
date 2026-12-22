@@ -24,12 +24,22 @@ class PersonalCheatSheetPayload(BaseModel):
         return self
 
 
+class CourseMistakeReviewInteractionPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    interaction_type: Literal["text", "choice", "order", "match"]
+    options: list[Annotated[str, Field(min_length=1, max_length=4_000)]] = Field(max_length=100)
+    tokens: list[Annotated[str, Field(min_length=1, max_length=4_000)]] = Field(max_length=100)
+    pair_prompts: list[Annotated[str, Field(min_length=1, max_length=4_000)]] = Field(max_length=100)
+    pair_options: list[Annotated[str, Field(min_length=1, max_length=4_000)]] = Field(max_length=100)
+
+
 class CourseMistakeReviewTaskPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
     prompt: str = Field(min_length=1, max_length=4_000)
     learnerAnswer: str = Field(max_length=4_000)
     explanation: str = Field(max_length=4_000)
     kind: Literal["exact", "open"]
+    interaction: CourseMistakeReviewInteractionPayload | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class CourseMistakeCheckRequest(BaseModel):
@@ -41,6 +51,18 @@ class CourseMistakeCheckRequest(BaseModel):
     kind: Literal["exact", "open"]
     source_exercise_id: int | None = Field(default=None, gt=0)
     assessment_mode: Literal["online", "offline"] = "online"
+
+
+class CourseMistakeExplanationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    prompt: str = Field(min_length=1, max_length=4_000)
+    learner_answer: str = Field(min_length=1, max_length=4_000)
+    reference_answer: str = Field(min_length=1, max_length=2_000)
+
+
+class CourseMistakeExplanationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    explanation: str = Field(min_length=1, max_length=4_000)
 
 
 class CourseMistakePayload(BaseModel):
@@ -118,6 +140,21 @@ class CoursePositionPayload(BaseModel):
     selectedSlug: str = Field(min_length=1, max_length=100)
 
 
+class CoursePracticeAttemptPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    attempts: int = Field(ge=1, le=10_000, strict=True)
+    incorrect: int = Field(ge=0, le=10_000, strict=True)
+    lastAnswer: str = Field(min_length=1, max_length=2_000)
+
+    @model_validator(mode="after")
+    def validate_counts(self):
+        if not self.lastAnswer.strip():
+            raise ValueError("Checked answer is blank")
+        if self.incorrect > self.attempts:
+            raise ValueError("Incorrect attempts exceed total")
+        return self
+
+
 class CourseStatePayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -131,6 +168,7 @@ class CourseStatePayload(BaseModel):
     checkSelections: dict[str, str] = Field(default_factory=dict, max_length=5_000)
     practiceAnswers: dict[str, str] = Field(default_factory=dict, max_length=5_000)
     practiceResults: dict[str, StrictBool] = Field(default_factory=dict, max_length=5_000)
+    practiceAttempts: dict[str, CoursePracticeAttemptPayload] = Field(default_factory=dict, max_length=5_000)
     mistakes: dict[str, CourseMistakePayload] = Field(default_factory=dict, max_length=5_000)
     finalSelections: dict[str, str] = Field(default_factory=dict, max_length=1_000)
     finalCompleted: bool = Field(default=False, strict=True)
@@ -147,6 +185,7 @@ class CourseStatePayload(BaseModel):
             self.checkSelections,
             self.practiceAnswers,
             self.practiceResults,
+            self.practiceAttempts,
             self.mistakes,
             self.finalSelections,
             self.chatHistories,
@@ -381,15 +420,18 @@ class CourseMaterialHomeworkItem(BaseModel):
     created_at: datetime
 
 
+MAX_MATERIAL_ITEMS = 20_000
+
+
 class CourseMaterialCollection(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     format: Literal["slovokrok-course-materials"]
     version: Literal[1]
     exported_at: datetime
-    exercises: list[CourseMaterialExerciseItem] = Field(max_length=2_000)
-    readings: list[CourseMaterialReadingItem] = Field(max_length=2_000)
-    homework: list[CourseMaterialHomeworkItem] = Field(max_length=2_000)
+    exercises: list[CourseMaterialExerciseItem] = Field(max_length=MAX_MATERIAL_ITEMS)
+    readings: list[CourseMaterialReadingItem] = Field(max_length=MAX_MATERIAL_ITEMS)
+    homework: list[CourseMaterialHomeworkItem] = Field(max_length=MAX_MATERIAL_ITEMS)
 
 
 class CourseMaterialImportBucket(BaseModel):

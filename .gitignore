@@ -1,82 +1,24 @@
-# Secrets
-.env
-.env.*
-!.env.example
+# Dependencies
+backend/.venv/
+frontend/node_modules/
 
-# Database
+# Builds
+frontend/.next/
+frontend/.next-dev/
+frontend/server.js
+frontend/tsconfig.tsbuildinfo
+
+# Runtime data
+backend/data/
 *.db
 *.sqlite3
-*.bak
-backend/data/
 
-# Python
-__pycache__/
-.pytest_cache/
-*.py[cod]
-.venv/
-venv/
+# Local settings
+.env
+.env.*
 
-# Node
-node_modules/
-.next/
-.next-dev/
-.next-build/
-.next-*/
-*.tsbuildinfo
-dist/
-frontend/playwright-report/
-frontend/test-results/
-
-# Logs
-*.log
+# Logs and caches
 logs/
-.runtime/
-
-# AI temporary files
-.ai/tmp/
-.ai/chat_history.md
-.ai/token_usage.json
-tmp/
-
-# Local profiles and recovery artifacts: never add them to a public repository.
-.ai/private/
-.ai/
-.codex/
-.agents/
-.claude/
-.tmp/
-.obsidian-note-staging/
-AGENTS.md
-PROJECT_CHECKPOINT.md
-PROJECT_HISTORY.md
-PROJECT_REPORT.md
-# Owner-only helpers depend on local checkpoint or personal agent skills.
-scripts/check-course-progress.mjs
-scripts/check-staged-release.mjs
-scripts/verify-a2-study-skill.mjs
-scripts/windows/check-a2-roadmap-and-skill.ps1
-_backups/
-_git-package/
-# Separate Sites checkout; published through Sites, not the application repository.
-/website/
-del/
-head_main.py
-tools/auto-improve/results/
-tools/auto-improve/.pytest_cache/
-
-# Local agent verification state is not part of the product snapshot.
-.unlazy/
-GATES.md
-.unlazy-hook-state.json
-
-# Syncthing recovery copies are not canonical project sources.
-*sync-conflict*
-*~syncthing~*
-
-# Local offline installers are distributed separately from the source repository.
-Install/
-
-# Local A2 prompt recovery copy and superseded incomplete-collection list.
-# Keep the canonical output/txt/Slovak_A2_PDF_prompts.txt versioned.
-output/txt/Slovak_A2_PDF_prompts — копия.txt
-output/txt/Slovak_A2_missing_PDF_prompts.txt
+__pycache__/
+*.pyc
+.pytest_cache/

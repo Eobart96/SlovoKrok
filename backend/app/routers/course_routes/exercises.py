@@ -1,13 +1,16 @@
+import json
+import time
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import get_tutor_provider
+from app.services import learner_profile
 from app.models import CourseExercise, CourseExerciseAttempt
 from app.routers.course_routes.common import commit_course_change, invoke_tutor, course_level_for_slug
 from app.schemas.course import (
@@ -16,8 +19,10 @@ from app.schemas.course import (
     CourseExerciseGenerateRequest,
     CourseExerciseResponse,
 )
+from app.tutor_core.exercise_diversity import repeated_exercise
 from app.tutor import (
     AIResponseError,
+    AI_PROVIDER_TIMEOUT_DETAIL,
     TutorProvider,
     assess_exercise_offline,
     build_generated_exercise_context,
@@ -33,8 +38,7 @@ from app.tutor import (
 router = APIRouter()
 
 
-def _exercise_response(db: Session, exercise: CourseExercise) -> CourseExerciseResponse:
-    attempt = db.scalar(select(CourseExerciseAttempt).where(CourseExerciseAttempt.exercise_id == exercise.id).order_by(CourseExerciseAttempt.id.desc()))
+def _exercise_response(exercise: CourseExercise, attempt: CourseExerciseAttempt | None) -> CourseExerciseResponse:
     _, interaction = decode_exercise_snapshot(exercise.theory_snapshot)
     pair_prompts = [pair.prompt for pair in interaction.pairs]
     pair_options = [pair.answer for pair in interaction.pairs]
@@ -59,27 +63,58 @@ def _exercise_response(db: Session, exercise: CourseExercise) -> CourseExerciseR
 
 @router.get("/exercises", response_model=list[CourseExerciseResponse])
 def list_exercises(lesson_slug: str | None = None, db: Session = Depends(get_db)) -> list[CourseExerciseResponse]:
-    query = select(CourseExercise).order_by(CourseExercise.id.desc())
+    latest = select(CourseExerciseAttempt.exercise_id, func.max(CourseExerciseAttempt.id).label("attempt_id")).group_by(CourseExerciseAttempt.exercise_id).subquery()
+    query = select(CourseExercise, CourseExerciseAttempt).outerjoin(latest, latest.c.exercise_id == CourseExercise.id).outerjoin(CourseExerciseAttempt, CourseExerciseAttempt.id == latest.c.attempt_id).order_by(CourseExercise.id.desc())
     if lesson_slug:
         query = query.where(CourseExercise.lesson_slug == lesson_slug)
-    return [_exercise_response(db, item) for item in db.scalars(query).all()]
+    return [_exercise_response(item, attempt) for item, attempt in db.execute(query).all()]
 
 
 @router.post("/exercises", response_model=CourseExerciseResponse)
 def generate_exercise(request: CourseExerciseGenerateRequest, db: Session = Depends(get_db), provider: TutorProvider = Depends(get_tutor_provider)) -> CourseExerciseResponse:
+    previous = [(question, instruction, decode_exercise_snapshot(snapshot)[1]) for question, instruction, snapshot in db.execute(
+        select(CourseExercise.question, CourseExercise.instruction, CourseExercise.theory_snapshot)
+        .where(CourseExercise.lesson_slug == request.lesson_slug).order_by(CourseExercise.id.desc())
+    ).all()]
+    # Older personalized examples can contain profile facts after consent was
+    # revoked. Keep comparison local, and share saved history only with consent.
+    share_history = learner_profile.read_profile().share_with_ai
+
     def generate():
-        result = parse_generated_exercise(provider.respond(build_generated_exercise_context(lesson_title=request.lesson_title, theory=request.theory, level=course_level_for_slug(request.lesson_slug))))
         requested_interaction = requested_exercise_interaction(request.theory)
-        if requested_interaction and result.interaction_type != requested_interaction:
-            raise AIResponseError(f"Generator returned {result.interaction_type} instead of {requested_interaction}")
-        return result
+        rejected = []
+        started = time.monotonic()
+        for attempt_index in range(3):
+            # Reserve a complete provider timeout within the existing browser
+            # AI wait (310s); do not start a retry that can exceed that budget.
+            settings = get_settings()
+            call_budget = settings.tutor_timeout_seconds
+            if settings.tutor_provider in {"openai", "polza"}:
+                call_budget = 2 * call_budget + 5  # One SDK retry and backoff.
+            if attempt_index and time.monotonic() - started + call_budget > 300:
+                break
+            history = [{"question": question[:600], "instruction": instruction[:300],
+                        "accepted_answers": interaction.accepted_answers, "pairs": [pair.model_dump() for pair in interaction.pairs]}
+                       for question, instruction, interaction in (rejected + (previous[:16] if share_history else []))]
+            result = parse_generated_exercise(provider.respond(build_generated_exercise_context(
+                lesson_title=request.lesson_title, theory=request.theory, level=course_level_for_slug(request.lesson_slug),
+                previous_exercises=json.dumps(history, ensure_ascii=False), variation_index=len(previous) + attempt_index)))
+            if time.monotonic() - started > 300:
+                raise HTTPException(status_code=504, detail=AI_PROVIDER_TIMEOUT_DETAIL)
+            if requested_interaction and result.interaction_type != requested_interaction:
+                raise AIResponseError(f"Generator returned {result.interaction_type} instead of {requested_interaction}")
+            if not repeated_exercise(result.question, result.instruction, result, previous):
+                return result
+            rejected.append((result.question, result.instruction, result))
+        raise HTTPException(status_code=409, detail="Генератор повторяет сохранённые упражнения. Новый повтор не сохранён. Попробуйте другой формат или выберите другую тему.")
 
     generated = invoke_tutor(generate)
     exercise = CourseExercise(lesson_slug=request.lesson_slug, lesson_title=request.lesson_title, question=generated.question, instruction=generated.instruction, theory_snapshot=encode_exercise_snapshot(request.theory, generated))
     db.add(exercise)
     commit_course_change(db)
     db.refresh(exercise)
-    return _exercise_response(db, exercise)
+    attempt = db.scalar(select(CourseExerciseAttempt).where(CourseExerciseAttempt.exercise_id == exercise.id).order_by(CourseExerciseAttempt.id.desc()).limit(1))
+    return _exercise_response(exercise, attempt)
 
 
 @router.post("/exercises/{exercise_id}/answer", response_model=CourseExerciseAttemptResponse)

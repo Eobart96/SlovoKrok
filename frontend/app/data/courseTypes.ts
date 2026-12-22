@@ -40,6 +40,8 @@ export type KnowledgeCheck = {
 };
 
 export type CourseLesson = {
+  liveLearningSource?: CourseLesson;
+  legacyActivityIds?: string[];
   vocabulary?: Array<{ word: string; translation: string; example?: string | null }>;
   listening?: Array<{ id: string; audio: string; transcript: string; question: string; options: string[]; answer: string; explanation: string }>;
   slug: string;
@@ -59,6 +61,8 @@ export type CourseLesson = {
   chatSuggestions: string[];
   knowledgeChecks: KnowledgeCheck[];
   finalChecks: KnowledgeCheck[];
+  // Authored additions appended after the historical module-final question set.
+  moduleFinalExtraIds?: string[];
   stepPractices: StepPractice[];
   assessmentMode?: "quiz" | "interactive";
   materialAssessmentStep?: boolean;

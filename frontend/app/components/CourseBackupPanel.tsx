@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import { getCourseBackup, restoreCourseBackup, validateCourseBackup, type CourseBackupSummary } from "../lib/api";
 import { type CourseSession } from "../hooks/useCourseSession";
+import { backupFileSizeError, createBackupBlob } from "../lib/backupFile";
 
 function download(data: unknown, prefix: string) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const url = URL.createObjectURL(createBackupBlob(data));
   const link = document.createElement("a");
   link.href = url;
   link.download = `${prefix}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
@@ -30,7 +31,8 @@ export function CourseBackupPanel({ session, onRestored, open, onOpenChange }: {
     const ticket = ++selection.current;
     setPreview(null); setBackup(""); setError(""); setMessage("");
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) { setError("Выберите файл размером до 10 МБ."); return; }
+    const sizeError = backupFileSizeError(file.size);
+    if (sizeError) { setError(sizeError); return; }
     setBusy(true);
     try {
       const text = await file.text();

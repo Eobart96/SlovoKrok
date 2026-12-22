@@ -2,10 +2,15 @@ import { buildReinforcementPractices, isCorePractice } from "./coursePractice.ts
 import { scoreLessonUnderstanding } from "./courseScoring.ts";
 import type { MistakeReviewTask } from "./taskMistakes.ts";
 import { type CourseLesson, type LessonStatus, type StepPractice } from "./courseTypes.ts";
+import type { PracticeAttemptHistory } from "./practiceAttempts.ts";
 
 export type MistakeRecord = { id: string; lessonSlug: string; prompt: string; answer: string; attempts: number; mastered: boolean; reviewStage?: number; dueAt?: string; reviewTask?: MistakeReviewTask | null; rulesReviewedAttempts?: number | null };
 export type LessonSummary = { understanding: number; level: string; strengths: string[]; mistakes?: string[]; review: string[]; userTurns: number; evidence?: { coreCorrect: number; coreTotal: number } };
 export type FinalQuestionForMistakes = { id: string; lessonSlug: string; question: string; answer: string };
+
+export function summaryForCurrentReinforcement(summary: LessonSummary | undefined, practiceCount: number): LessonSummary | undefined {
+  return summary && summary.userTurns >= practiceCount ? summary : undefined;
+}
 
 const dayMs = 86400000;
 
@@ -22,7 +27,7 @@ export type CourseResetScope = { lessonSlugs: Set<string>; activityIds: Set<stri
 export function buildCourseResetScope(lessons: CourseLesson[]): CourseResetScope {
   return {
     lessonSlugs: new Set(lessons.map((lesson) => lesson.slug)),
-    activityIds: new Set(lessons.flatMap((lesson) => [...lesson.stepPractices.map((practice) => practice.id), ...buildReinforcementPractices(lesson).map((practice) => practice.id), ...lesson.knowledgeChecks.map((check) => check.id), ...lesson.finalChecks.map((check) => check.id)])),
+    activityIds: new Set(lessons.flatMap((lesson) => [...(lesson.legacyActivityIds ?? []), ...lesson.stepPractices.map((practice) => practice.id), ...buildReinforcementPractices(lesson).map((practice) => practice.id), ...lesson.knowledgeChecks.map((check) => check.id), ...lesson.finalChecks.map((check) => check.id)])),
   };
 }
 
@@ -84,7 +89,7 @@ export function recordFinalAttemptMistakes(
   return next;
 }
 
-export function buildLessonSummary({ lesson, reinforcementPractices, practiceResults, checkSelections, mistakes, userTurns }: { lesson: CourseLesson; reinforcementPractices: StepPractice[]; practiceResults: Record<string, boolean>; checkSelections: Record<string, string>; mistakes: Record<string, MistakeRecord>; userTurns: number }): LessonSummary {
+export function buildLessonSummary({ lesson, reinforcementPractices, practiceResults, checkSelections, mistakes, practiceAttempts = {}, userTurns }: { lesson: CourseLesson; reinforcementPractices: StepPractice[]; practiceResults: Record<string, boolean>; checkSelections: Record<string, string>; mistakes: Record<string, MistakeRecord>; practiceAttempts?: PracticeAttemptHistory; userTurns: number }): LessonSummary {
   const scoredKnowledgeChecks = lesson.assessmentMode === "interactive" ? [] : lesson.knowledgeChecks;
   const optionalIds = new Set(lesson.stepPractices.filter((practice) => !isCorePractice(lesson, practice)).map((practice) => practice.id));
   const corePractices = lesson.stepPractices.filter((practice) => isCorePractice(lesson, practice));
@@ -92,9 +97,12 @@ export function buildLessonSummary({ lesson, reinforcementPractices, practiceRes
   const successfulChecks = scoredKnowledgeChecks.filter((check) => checkSelections[check.id] === check.answer);
   const activities = [...corePractices.map((practice) => practiceResults[practice.id] === true), ...scoredKnowledgeChecks.map((check) => checkSelections[check.id] === check.answer), ...reinforcementPractices.map((practice) => practiceResults[practice.id] === true)];
   const lessonMistakes = Object.values(mistakes).filter((mistake) => mistake.lessonSlug === lesson.slug && !mistake.mastered && !optionalIds.has(mistake.id));
-  const understanding = scoreLessonUnderstanding(activities, lessonMistakes.length);
-  const strengths = [...new Set([...successfulPractices.slice(0, 2).map((practice) => `Самостоятельно выполнено: ${practice.prompt}`), ...successfulChecks.slice(0, 1).map((check) => `Распознана нормативная форма: ${check.answer}`), ...(userTurns > 0 ? [`Выполнено заданий на закрепление: ${userTurns}`] : [])])].slice(0, 3);
+  const scoredIds = new Set([...corePractices, ...scoredKnowledgeChecks, ...reinforcementPractices].map((activity) => activity.id));
+  const incorrectIds = Object.keys(practiceAttempts).filter((id) => scoredIds.has(id) && practiceAttempts[id].incorrect > 0);
+  const penaltyIds = new Set([...lessonMistakes.map((mistake) => mistake.id), ...incorrectIds]);
+  const understanding = scoreLessonUnderstanding(activities, penaltyIds.size);
+  const strengths = [...new Set([...successfulPractices.slice(0, 2).map((practice) => `Выполнено: ${practice.prompt}`), ...successfulChecks.slice(0, 1).map((check) => `Распознана нормативная форма: ${check.answer}`), ...(userTurns > 0 ? [`Выполнено заданий на закрепление: ${userTurns}`] : [])])].slice(0, 3);
   const unfinishedExtraSections = lesson.sections.filter((section, index) => section.importance === "extra" && !lesson.stepPractices.some((practice) => practice.sectionIndex === index && practiceResults[practice.id] === true));
-  const review = [...(lessonMistakes.length ? [`Исправьте и повторите: ${lessonMistakes[0].prompt} → ${lessonMistakes[0].answer}`] : []), ...(userTurns < reinforcementPractices.length ? [`Завершите задания на закрепление: осталось ${reinforcementPractices.length - userTurns}.`] : []), "Повторите ключевые формы без подсказки через 3 дня.", ...(unfinishedExtraSections.length ? [`По желанию изучите дополнительный раздел «${unfinishedExtraSections[0].title}».`] : [])].slice(0, 3);
+  const review = [...(lessonMistakes.length ? [`Исправьте и повторите: ${lessonMistakes[0].prompt} → ${lessonMistakes[0].answer}`] : []), ...(incorrectIds.length ? [`В ${incorrectIds.length} заданиях были ошибки при прохождении. Повторите их без подсказки; исправления не стирают историю попыток.`] : []), ...(userTurns < reinforcementPractices.length ? [`Завершите задания на закрепление: осталось ${reinforcementPractices.length - userTurns}.`] : []), "Повторите ключевые формы без подсказки через 3 дня.", ...(unfinishedExtraSections.length ? [`По желанию изучите дополнительный раздел «${unfinishedExtraSections[0].title}».`] : [])].slice(0, 3);
   return { understanding, level: understanding >= 85 ? "Уверенное понимание" : understanding >= 65 ? "Хорошая основа" : "Нужно повторение", strengths: strengths.length ? strengths : lesson.goals.slice(0, 1), mistakes: lessonMistakes.slice(0, 3).map((mistake) => `${mistake.prompt} → нормативно: ${mistake.answer}`), review, userTurns, evidence: { coreCorrect: activities.filter(Boolean).length, coreTotal: activities.length } };
 }

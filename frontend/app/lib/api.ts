@@ -1,6 +1,7 @@
 import { ApiError, ApiRequestError } from "./apiError.ts";
 import { aiRequestTimeoutMs, backupRequestTimeoutMs, requestJson } from "./request.ts";
 import type { CourseLevel } from "../data/courseLevelState.ts";
+import { courseTaskPacks } from "../data/courseTaskPacks.ts";
 import type { ReportLocation } from "./reportLocation";
 
 export { ApiError, ApiRequestError } from "./apiError.ts";
@@ -23,36 +24,23 @@ const aiRequest = <T>(path: string, init?: RequestInit): Promise<T> => request<T
 const backupRequest = <T>(path: string, init?: RequestInit): Promise<T> => request<T>(path, { ...init, timeoutMs: backupRequestTimeoutMs });
 
 export type MistakeReviewAssessment = { is_correct: boolean; score: number; corrected_answer: string; explanation: string; next_exercise: string };
+export function explainCourseMistake(payload: { prompt: string; learner_answer: string; reference_answer: string }): Promise<{ explanation: string }> {
+  return aiRequest("/course/mistakes/explain", { method: "POST", body: JSON.stringify(payload) });
+}
 export function checkCourseMistake(payload: { prompt: string; expected_answer: string; accepted_answers?: string[]; answer: string; kind: "exact" | "open"; source_exercise_id?: number; assessment_mode: "online" | "offline" }): Promise<MistakeReviewAssessment> {
   return aiRequest("/course/mistakes/check", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export type TutorReply = {
-  provider: string;
-  reply: string;
-  correction: string | null;
-  explanation: string | null;
-  next_question: string | null;
-  suggestions: string[];
-  mistake_original: string | null;
-  mistake_corrected: string | null;
-};
-
-export type TutorRequest = {
-  lesson_slug: string;
-  lesson_title: string;
-  goals: string[];
-  theory: string;
-  known_mistakes: string[];
+export type LiveLearningReply = { provider: string; step_id: string; reply: string; verdict: import("../data/liveLearning").LiveVerdict };
+export type LiveLearningRequest = {
+  lesson_slug: string; lesson_title: string;
+  course_level: "A1" | "A2";
+  step: { id: string; title: string; prompt: string; context: string; reference: string; criteria: string };
   history: Array<{ role: "user" | "assistant"; content: string }>;
-  message: string;
-  current_task?: string;
-  interaction_kind?: "answer" | "clarification" | "continue";
-  is_final_turn?: boolean;
+  message: string; interaction_kind: "answer" | "question";
 };
-
-export function askModule1Tutor(payload: TutorRequest): Promise<TutorReply> {
-  return aiRequest<TutorReply>("/tutor/module1-chat", { method: "POST", body: JSON.stringify(payload) });
+export function askLiveLearningTutor(payload: LiveLearningRequest, signal?: AbortSignal): Promise<LiveLearningReply> {
+  return aiRequest("/tutor/live-learning", { method: "POST", body: JSON.stringify(payload), signal });
 }
 
 export type TranslationDirection = "ru-sk" | "sk-ru";
@@ -162,6 +150,7 @@ export type CourseState = {
   checkSelections: Record<string, string>;
   practiceAnswers: Record<string, string>;
   practiceResults: Record<string, boolean>;
+  practiceAttempts?: Record<string, { attempts: number; incorrect: number; lastAnswer: string }>;
   mistakes: Record<string, {
     id: string; lessonSlug: string; prompt: string; answer: string;
     attempts: number; mastered: boolean; reviewStage?: number | null; dueAt?: string | null; rulesReviewedAttempts?: number | null;
@@ -263,8 +252,10 @@ export async function checkCourseReading(readingId: number, retelling: string, a
 export async function deleteCourseReading(readingId: number): Promise<{ deleted: boolean }> { try { return await request<{ deleted: boolean }>(`/course/readings/${readingId}`, { method: "DELETE" }); } catch (error) { if (!isAmbiguousMutationError(error)) throw error; const recovered = await recoverDeletedItem(getCourseReadings, readingId); if (recovered) return recovered; throw error; } }
 export function exportCourseMaterials(): Promise<CourseMaterialCollection> { return request<CourseMaterialCollection>("/course/materials/export"); }
 export function importCourseMaterials(collection: unknown): Promise<CourseMaterialImportResult> { return request<CourseMaterialImportResult>("/course/materials/import", { method: "POST", body: JSON.stringify(collection) }); }
-export async function getBasicCourseMaterials(): Promise<unknown> {
-  const response = await fetch("/task-packs/slovokrok-a1-basic-v1.json", { signal: AbortSignal.timeout(30_000) });
+export async function getBasicCourseMaterials(level: "A1" | "A2" = "A1"): Promise<unknown> {
+  const file = courseTaskPacks[level];
+  if (!file) throw new Error("Этот уровень недоступен в данной версии приложения.");
+  const response = await fetch(`/task-packs/${file}`, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error("Не удалось загрузить базовый пакет заданий.");
   return response.json();
 }

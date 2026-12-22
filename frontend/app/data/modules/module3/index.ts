@@ -21,4 +21,3 @@ const lessonGroups = [
 ];
 
 export const module3 = definePlannedModule({ planned: plannedModule, lessonGroups, contentRequirements: { minSections: 5, minStepPractices: 5, minTheoryRules: 3 } });
-export const module3Lessons = module3.lessons;

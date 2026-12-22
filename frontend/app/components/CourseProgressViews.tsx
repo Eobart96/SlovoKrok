@@ -16,15 +16,15 @@ export type CourseReviewViewModel = { mistakes: Record<string, MistakeRecord>; m
 export type CourseReviewActions = { openMistake: (module: CourseModule, lesson: CourseLesson, mistake: MistakeRecord) => void; openTask: (id: string) => void; openTheory: (module: CourseModule, lesson: CourseLesson) => void; back: () => void };
 
 function CourseRulesReminder({ lesson, onClose, disabled }: { lesson: CourseLesson; onClose: () => void; disabled: boolean }) {
-  return <section className="course-review-topic-plan course-rules-reminder" aria-label={`Повторение правил: ${lesson.title}`}>
+  return <section className="course-rules-reminder" aria-label={`Повторение правил: ${lesson.title}`}>
     <h4>Правила темы «{lesson.title}»</h4>
     <p>{lesson.theory.summary}</p>
-    <ul>{lesson.theory.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ul>
-    <details><summary>Примеры с переводом</summary>{lesson.theory.examples.map((example, index) => <article key={index}>
-      <p lang="sk"><b>{example.slovak}</b></p><p>{example.russian}</p><p>{example.explanation}</p>
-    </article>)}</details>
-    <p>Вспомните правило, затем придумайте свою фразу по одному из примеров.</p>
-    <button type="button" disabled={disabled} onClick={onClose}>Я повторил правила</button>
+    <ul className="course-rules-list">{lesson.theory.rules.map((rule, index) => <li key={index}>{rule}</li>)}</ul>
+    <details className="course-rules-examples"><summary>Примеры с переводом</summary><div className="course-rules-examples-grid">{lesson.theory.examples.map((example, index) => <article key={index}>
+      <p className="course-rules-slovak" lang="sk"><b>{example.slovak}</b></p><p className="course-rules-translation">{example.russian}</p><p className="course-rules-explanation">{example.explanation}</p>
+    </article>)}</div></details>
+    <footer className="course-rules-footer"><p>Вспомните правило, затем придумайте свою фразу по одному из примеров.</p>
+    <button type="button" disabled={disabled} onClick={onClose}>Я повторил правила</button></footer>
   </section>;
 }
 
@@ -84,7 +84,7 @@ export function CourseReviewView({ model: { mistakes, modules, savedAnswers, lev
       <article><strong>{repeatedCount}</strong><span>повторных промахов</span></article>
       <article><strong>{dueCount}</strong><span>можно повторить сейчас</span></article>
     </div>
-    <section className="course-gap-priorities" aria-labelledby="course-frequent-topics-title">
+    <section className="course-gap-priorities course-readable-topics" aria-labelledby="course-frequent-topics-title">
       <div><strong id="course-frequent-topics-title">Темы, где вы часто ошибаетесь</strong><span>От трёх промахов в теме: в разных заданиях или повторно в одном. Исправленные ошибки тоже учитываются. После повторения правил тема скрывается до трёх новых промахов.</span></div>
       {frequentTopics.length ? <ol>{frequentTopics.map((topic, index) => {
         const location = lessonLocations.get(topic.lessonSlug)!;
@@ -95,7 +95,7 @@ export function CourseReviewView({ model: { mistakes, modules, savedAnswers, lev
       })}</ol> : <p>Тем с частыми ошибками пока нет. Повторённые темы скрыты; три новых промаха вернут тему в список.</p>}
     </section>
     {!activeMistakes.length ? <div className="course-empty"><strong>В темах курса активных ошибок нет</strong><p>Новые ошибки из тем и итоговых тестов появятся здесь. История частых ошибок показана выше.</p></div> : <>
-      <section className="course-gap-priorities" aria-labelledby="course-gap-priorities-title">
+      <section className="course-gap-priorities course-readable-topics" aria-labelledby="course-gap-priorities-title">
         <div><strong id="course-gap-priorities-title">План повторения по темам</strong><span>Порядок учитывает число ошибок и повторных промахов. Сначала темы, которые уже пора повторить.</span></div>
         <ol>{reviewPlan.map((item, index) => <li key={item.lesson.slug}>
           <button type="button" onClick={() => actions.openMistake(item.module, item.lesson, item.focus[0].mistake)}>
@@ -103,11 +103,12 @@ export function CourseReviewView({ model: { mistakes, modules, savedAnswers, lev
           </button>
           <div className="course-review-topic-plan">
             <p><b>Почему эта тема:</b> {item.attempts > item.allCount ? `есть повторяющиеся ошибки: ${item.attempts - item.allCount} повторных промахов.` : "есть ошибки, которые ещё нужно закрепить."}</p>
-            <p><b>1. Вспомнить правило.</b> {item.lesson.theory.summary}</p>
+            <section className="course-review-step"><h5>1. Вспомнить правило</h5><p>{item.lesson.theory.summary}</p>
             <button type="button" aria-expanded={rulesKey === `active:${item.lesson.slug}`} onClick={() => setRulesKey(rulesKey === `active:${item.lesson.slug}` ? null : `active:${item.lesson.slug}`)}>Повторить правила темы</button>
             {rulesKey === `active:${item.lesson.slug}` && <CourseRulesReminder lesson={item.lesson} disabled={disabled} onClose={() => { onRulesReviewed(item.lesson.slug); setRulesKey(null); }} />}
-            <p><b>2. Применить без подсказки.</b> Начните с {item.focus.length} {item.focus.length === 1 ? "задания" : "заданий"}: {item.focus.map(({ mistake }) => `«${mistake.prompt}»`).join("; ")}. Затем разберите остальные ошибки этой темы.</p>
-            <p><b>3. Исправить ошибку.</b> Выполните проверку через «Начать работу над ошибками». После правильного ответа ошибка исчезнет из списка.</p>
+            </section>
+            <section className="course-review-step"><h5>2. Применить без подсказки</h5><p>Начните с {item.focus.length} {item.focus.length === 1 ? "задания" : "заданий"}:</p><ul>{item.focus.map(({ mistake }) => <li key={mistake.id}>{mistake.prompt}</li>)}</ul><p>Затем разберите остальные ошибки этой темы.</p></section>
+            <section className="course-review-step"><h5>3. Исправить ошибку</h5><p>Выполните проверку через «Начать работу над ошибками». После правильного ответа ошибка исчезнет из списка.</p></section>
             {!item.due && <p>Следующая проверка памяти: {new Date(Math.min(...sortedActiveMistakes.filter((entry) => entry.lesson.slug === item.lesson.slug).map(({ mistake }) => Date.parse(mistake.dueAt!)))).toLocaleDateString("ru-RU")}.</p>}
             <details><summary>Ошибки этой темы ({item.allCount})</summary><div className="course-review-list">{sortedActiveMistakes.filter((entry) => entry.lesson.slug === item.lesson.slug).map(renderMistake)}</div></details>
           </div>

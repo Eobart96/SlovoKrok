@@ -65,19 +65,15 @@ class ExerciseInteraction(BaseModel):
         return self
 
 
-class GeneratedExercise(ExerciseInteraction):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
-    question: str = Field(min_length=1, max_length=2_000)
-    instruction: str = Field(min_length=1, max_length=1_000)
-
-    @model_validator(mode="after")
-    def validate_reference_answer(self):
+    def _validate_reference_answer(self, *, require_answer: bool):
         if self.interaction_type == "match":
             if self.accepted_answers:
                 raise ValueError("Matching exercises use pairs instead of accepted answers")
             return self
         if not self.accepted_answers:
-            raise ValueError("Generated exercises require at least one accepted answer")
+            if require_answer or self.interaction_type in {"choice", "order"}:
+                raise ValueError("Exercises require at least one accepted answer")
+            return self
         if self.interaction_type == "choice" and any(_normalized_exercise_answer(answer) not in {_normalized_exercise_answer(option) for option in self.options} for answer in self.accepted_answers):
             raise ValueError("Every accepted choice answer must be one of the options")
         if self.interaction_type == "order":
@@ -85,6 +81,16 @@ class GeneratedExercise(ExerciseInteraction):
             if any(Counter(_normalized_exercise_answer(answer).split()) != available_tokens for answer in self.accepted_answers):
                 raise ValueError("Every accepted order answer must use exactly the available tokens")
         return self
+
+
+class GeneratedExercise(ExerciseInteraction):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+    question: str = Field(min_length=1, max_length=2_000)
+    instruction: str = Field(min_length=1, max_length=1_000)
+
+    @model_validator(mode="after")
+    def validate_reference_answer(self):
+        return self._validate_reference_answer(require_answer=True)
 
 
 _EXERCISE_SNAPSHOT_PREFIX = "slovokrok-exercise:v1:"
@@ -110,7 +116,9 @@ def _parse_exercise_snapshot(snapshot: str) -> tuple[str, ExerciseInteraction]:
 
 def validate_exercise_snapshot(snapshot: str) -> None:
     """Reject broken versioned imports while accepting legacy plain theory."""
-    _parse_exercise_snapshot(snapshot)
+    _, interaction = _parse_exercise_snapshot(snapshot)
+    # Strict semantics belong to writes, not tolerant reads of old records.
+    interaction._validate_reference_answer(require_answer=False)
 
 
 def decode_exercise_snapshot(snapshot: str) -> tuple[str, ExerciseInteraction]:

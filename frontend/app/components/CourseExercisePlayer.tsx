@@ -7,7 +7,7 @@ import { type CourseExercise } from "../lib/api";
 import { SlovakKeyboard } from "./SlovakKeyboard";
 
 export function CourseExercisePlayer({ exercise, answer, onAnswerChange, answerRef, disabled, onInsertKey }: {
-  exercise: CourseExercise;
+  exercise: Pick<CourseExercise, "interaction_type" | "options" | "tokens" | "pair_prompts" | "pair_options"> & { tokenSeparator?: "" | " "; showSlovakKeyboard?: boolean };
   answer: string;
   onAnswerChange: (answer: string) => void;
   answerRef: RefObject<HTMLTextAreaElement | null>;
@@ -37,7 +37,7 @@ export function CourseExercisePlayer({ exercise, answer, onAnswerChange, answerR
 
   const updateOrder = (indexes: number[]) => {
     setOrderedIndexes(indexes);
-    onAnswerChange(indexes.map((index) => tokens[index]).join(" "));
+    onAnswerChange(indexes.map((index) => tokens[index]).join(exercise.tokenSeparator ?? " "));
   };
   const updateMatch = (prompt: string, value: string) => {
     const next = { ...matches, [prompt]: value };
@@ -60,5 +60,5 @@ export function CourseExercisePlayer({ exercise, answer, onAnswerChange, answerR
     {pairPrompts.map((prompt) => <label key={prompt}><span>{prompt}</span><select value={matches[prompt] ?? ""} disabled={disabled} onChange={(event) => updateMatch(prompt, event.target.value)}><option value="">Выберите пару</option>{pairOptions.map((option) => <option key={option} value={option} disabled={Object.entries(matches).some(([otherPrompt, selected]) => otherPrompt !== prompt && selected === option)}>{option}</option>)}</select></label>)}
   </div>;
 
-  return <><textarea ref={answerRef} rows={5} value={answer} onChange={(event) => onAnswerChange(event.target.value)} onKeyDown={handleAltShortcut} placeholder="Напишите ответ по-словацки…" disabled={disabled} /><SlovakKeyboard onInsert={onInsertKey} disabled={disabled} /></>;
+  return <><textarea ref={answerRef} rows={5} value={answer} onChange={(event) => onAnswerChange(event.target.value)} onKeyDown={handleAltShortcut} placeholder="Напишите ответ по-словацки…" disabled={disabled} aria-label="Ваш новый ответ" />{exercise.showSlovakKeyboard !== false && <SlovakKeyboard onInsert={onInsertKey} disabled={disabled} />}</>;
 }

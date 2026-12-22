@@ -10,6 +10,7 @@ export class CoursePersistence {
   private stopped = false;
   private paused = false;
   private recoveryRequired = false;
+  private initialized = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private flight: Promise<void> | undefined;
 
@@ -21,12 +22,13 @@ export class CoursePersistence {
     private readonly apply: (state: CourseState) => void,
     private readonly error: (message: string) => void,
     private readonly requireRecovery: () => void,
+    private readonly onReady: () => void,
   ) { this.dirty = dirty; }
 
   start() { this.schedule(0); }
 
   update(state: CourseState) {
-    if (this.stopped || this.paused || JSON.stringify(state) === JSON.stringify(this.state)) return;
+    if (!this.canEdit() || JSON.stringify(state) === JSON.stringify(this.state)) return;
     this.state = state;
     this.dirty = true;
     this.persist();
@@ -80,7 +82,13 @@ export class CoursePersistence {
         }
         this.persist();
       }
-      if (!this.stopped) this.error("");
+      if (!this.stopped) {
+        this.error("");
+        if (!this.initialized) {
+          this.initialized = true;
+          this.onReady();
+        }
+      }
     } catch (cause) {
       if (!this.stopped) {
         if (cause instanceof CourseStateSyncConflict || (cause instanceof ApiError && cause.status === 409)) {
@@ -101,6 +109,7 @@ export class CoursePersistence {
   // the new state, so the old React snapshot cannot overwrite restored data.
   async maintenance(operation: (revision: string | null) => Promise<CourseStateSnapshot | void>) {
     if (this.recoveryRequired) throw new Error("Синхронизация прогресса приостановлена. Перезагрузите страницу.");
+    if (!this.initialized || this.stopped) throw new Error("Сеанс курса ещё не готов.");
     await this.flush();
     this.paused = true;
     clearTimeout(this.timer);
@@ -135,6 +144,8 @@ export class CoursePersistence {
   }
 
   needsRecovery() { return this.recoveryRequired; }
+
+  canEdit() { return this.initialized && !this.stopped && !this.paused; }
 
   stop() { this.stopped = true; clearTimeout(this.timer); }
 }

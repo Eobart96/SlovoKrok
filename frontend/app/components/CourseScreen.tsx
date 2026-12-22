@@ -1,20 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { a1CourseModules } from "../data/a1Course";
-import { coursePositionCatalog } from "../data/coursePositionCatalog";
-import { createLazyCourseLoader } from "../data/lazyCourseLoader";
 import { getCourseModule } from "../data/courseEngine";
-import { clearCourseMistakes, filterCourseMistakes } from "../data/courseGenerationScope";
-import type { CourseLevel } from "../data/courseLevelState";
+import { clearCourseMistakes } from "../data/courseGenerationScope";
 import { orderedModuleLessons as getOrderedModuleLessons } from "../data/courseEngine";
 import { type CourseLesson, type CourseModule } from "../data/courseTypes";
-import { completeMistakeReview, nextMistakeRecord } from "../data/courseProgress";
-import { taskMistakeSource, type TaskMistakeInput, type TaskOpenRequest } from "../data/taskMistakes";
-import { learningModeStorageKey, readLearningMode, type LearningMode } from "../data/learningMode";
-import { useCourseProgressController } from "../hooks/useCourseProgressController";
+import { taskMistakeSource, type TaskOpenRequest } from "../data/taskMistakes";
+import type { LearningMode } from "../data/learningMode";
+import { useCourseScreenModel } from "../hooks/useCourseScreenModel";
 import { useCourseSession, type CourseSession } from "../hooks/useCourseSession";
 import { CourseListening } from "./CourseListening";
 import { CourseMaterialView } from "./CourseMaterialView";
@@ -22,8 +18,6 @@ import { CourseReinforcementView } from "./CourseReinforcementView";
 import { CourseTopicsView } from "./CourseTopicsView";
 import { markTopicRulesReviewed } from "../data/frequentMistakeTopics";
 import { CourseFinalView, CourseReviewView } from "./CourseProgressViews";
-import { emptyLearnerProfile, getLearnerProfile } from "../lib/api";
-import { personalizeModule } from "../data/personalizeCourse";
 import { LearnerProfileSettings } from "./LearnerProfileSettings";
 
 const CourseExercises = dynamic(() => import("./CourseExercises").then((module) => module.CourseExercises));
@@ -33,98 +27,38 @@ const CourseHomework = dynamic(() => import("./CourseHomework").then((module) =>
 const CourseCheatSheets = dynamic(() => import("./CourseCheatSheets").then((module) => module.CourseCheatSheets));
 const CourseStatsPanel = dynamic(() => import("./CourseStatsPanel").then((module) => module.CourseStatsPanel));
 const CourseBackupPanel = dynamic(() => import("./CourseBackupPanel").then((module) => module.CourseBackupPanel));
-const CourseTasksManager = dynamic(() => import("./CourseTasksManager").then((module) => module.CourseTasksManager));
-const CourseTestPanel = dynamic(() => import("./CourseTestPanel").then((module) => module.CourseTestPanel));
 const CourseAppearanceControls = dynamic(() => import("./CourseAppearanceControls").then((module) => module.CourseAppearanceControls));
-const AiSettingsPanel = dynamic(() => import("./AiSettingsPanel").then((module) => module.AiSettingsPanel));
+const SettingsPanel = dynamic(() => import("./SettingsPanel").then((module) => module.SettingsPanel));
 
-type CourseView = "topics" | "material" | "listening" | "cheats" | "exercises" | "reading" | "vocabulary" | "homework" | "reinforcement" | "review" | "final" | "stats";
-type ModuleArea = "learning" | "cheats" | "exercises" | "reading" | "vocabulary" | "homework" | "review";
-const developmentModeStorageKey = "slovokrok-development-mode-v1";
+type CourseView = "topics" | "live" | "material" | "listening" | "cheats" | "exercises" | "reading" | "vocabulary" | "homework" | "reinforcement" | "review" | "final" | "stats";
+type ModuleArea = "learning" | "live" | "cheats" | "exercises" | "reading" | "vocabulary" | "homework" | "review";
 const settingsSectionsStorageKey = "slovokrok-settings-sections-v1";
-type SettingsSection = "appearance" | "tasks" | "backup" | "mistakes" | "ai" | "development";
-const defaultSettingsSections: Record<SettingsSection, boolean> = { appearance: false, tasks: false, backup: false, mistakes: false, ai: true, development: false };
+type SettingsSection = "appearance" | "backup" | "mistakes";
+const defaultSettingsSections: Record<SettingsSection, boolean> = { appearance: false, backup: false, mistakes: false };
 
-type CourseScreenProps = { requestedArea?: ModuleArea; onAreaChange?: (area: ModuleArea) => void; onLevelChange?: (level: CourseLevel) => void; settingsOpen?: boolean; onSettingsClose?: () => void; themeControl?: ReactNode };
-const loadA2Course = createLazyCourseLoader(() => import("../data/a2/a2Course").then((module) => module.a2CourseModules));
+type CourseScreenProps = { learningMode: LearningMode; requestedArea?: ModuleArea; onAreaChange?: (area: ModuleArea) => void; settingsOpen?: boolean; onSettingsClose?: () => void; themeControl?: ReactNode };
 
 export function CourseScreen(props: CourseScreenProps) {
-  // Persistence remains mounted while a level's lesson chunk is loading or fails.
+  // A1-only production build: the course catalog is a single static level.
   const session = useCourseSession();
-  const [a2Modules, setA2Modules] = useState<CourseModule[] | null>(null);
-  const [loadError, setLoadError] = useState(false);
-  const [loadAttempt, setLoadAttempt] = useState(0);
-  useEffect(() => { props.onLevelChange?.(session.activeLevel); }, [session.activeLevel, props.onLevelChange]);
-  useEffect(() => {
-    if (session.activeLevel !== "A2" || a2Modules) return;
-    let cancelled = false;
-    setLoadError(false);
-    void loadA2Course().then((modules) => { if (!cancelled) setA2Modules(modules); })
-      .catch(() => { if (!cancelled) setLoadError(true); });
-    return () => { cancelled = true; };
-  }, [session.activeLevel, a2Modules, loadAttempt]);
-  if (session.activeLevel === "A2" && !a2Modules) return <section className="course" aria-label="Загрузка курса A2">
-    <p role={loadError ? "alert" : "status"}>{loadError ? "Не удалось загрузить материалы A2. Ответы не сброшены; попробуйте ещё раз." : "Загружаю материалы A2…"}</p>
-    {loadError && <button type="button" onClick={() => { setLoadError(false); setLoadAttempt((attempt) => attempt + 1); }}>Повторить загрузку</button>}
-    <button type="button" disabled={session.readOnly || Boolean(session.persistenceError)} onClick={() => { session.selectLevel("A1"); props.onAreaChange?.("learning"); }}>Вернуться в A1</button>
-    {session.persistenceError && <div className="course-persistence-error" role="alert"><p>{session.persistenceError}</p>
-      {session.canDiscardLocalChanges ? <button type="button" onClick={() => { if (window.confirm("Удалить несохранённые изменения этой вкладки и загрузить более новую сохранённую версию?")) session.discardLocalChanges(); }}>Загрузить сохранённую версию</button> : <button type="button" onClick={() => window.location.reload()}>Перезагрузить страницу</button>}
-    </div>}
-  </section>;
-  return <CourseScreenContent {...props} session={session} courseCatalog={{ A1: a1CourseModules, A2: a2Modules ?? [] }} />;
+  return <CourseScreenContent {...props} session={session} courseCatalog={a1CourseModules} />;
 }
 
-function CourseScreenContent({ requestedArea = "learning", onAreaChange, settingsOpen = false, onSettingsClose = () => {}, themeControl, session, courseCatalog }: CourseScreenProps & { session: CourseSession; courseCatalog: Record<CourseLevel, CourseModule[]> }) {
+function CourseScreenContent({ learningMode, requestedArea = "learning", onAreaChange, settingsOpen = false, onSettingsClose = () => {}, themeControl, session, courseCatalog }: CourseScreenProps & { session: CourseSession; courseCatalog: CourseModule[] }) {
   const [view, setView] = useState<CourseView>("topics");
   const [exerciseOpenRequest, setExerciseOpenRequest] = useState<TaskOpenRequest | null>(null);
   const [homeworkOpenRequest, setHomeworkOpenRequest] = useState<TaskOpenRequest | null>(null);
   const taskRequestNonce = useRef(0);
   const [topicGroup, setTopicGroup] = useState("root");
   const [manualPreview, setManualPreview] = useState<{ lessonSlug: string; step: number } | null>(null);
-  const [developmentMode, setDevelopmentMode] = useState(false);
-  const [learningMode, setLearningMode] = useState<LearningMode>("online");
   const [materialRevision, setMaterialRevision] = useState(0);
   const [settingsSections, setSettingsSections] = useState(defaultSettingsSections);
   const [settingsSectionsReady, setSettingsSectionsReady] = useState(false);
   const testDestination = useRef<CourseView | null>(null);
-  const [learnerProfile, setLearnerProfile] = useState(emptyLearnerProfile);
-  const [profileError, setProfileError] = useState("");
-  const [profileReady, setProfileReady] = useState(false);
-  useEffect(() => { let cancelled = false; void getLearnerProfile().then((profile) => { if (!cancelled) setLearnerProfile(profile); }).catch((cause) => { if (!cancelled) setProfileError(cause instanceof Error ? cause.message : "Не удалось загрузить профиль."); }).finally(() => { if (!cancelled) setProfileReady(true); }); return () => { cancelled = true; }; }, []);
   const { activeLevel, activeModule, selectedSlug, fontSize, progress, lessonSteps, checkSelections, practiceAnswers, practiceResults, mistakes, finalSelections, lessonSummaries, personalCheatSheets, setActiveModule, setSelectedSlug, setPersonalCheatSheets, persistenceError } = session;
 
-  const courseModules = courseCatalog[activeLevel];
-  const courseLessons = courseModules.flatMap((module) => module.lessons);
-  const levelMistakes = filterCourseMistakes(courseModules, mistakes);
-  const activeCourseModule = useMemo(() => personalizeModule(getCourseModule(courseModules, activeModule), learnerProfile), [courseModules, activeModule, learnerProfile]);
-  const orderedModuleLessons = useMemo(() => getOrderedModuleLessons(activeCourseModule), [activeCourseModule]);
-  const displayLessonNumber = (lesson: CourseLesson): number => orderedModuleLessons.findIndex((item) => item.slug === lesson.slug) + 1;
-  const selectedLesson = useMemo(
-    () => activeCourseModule.lessons.find((lesson) => lesson.slug === selectedSlug) ?? activeCourseModule.lessons[0],
-    [activeCourseModule, selectedSlug],
-  );
-  const progressController = useCourseProgressController({ module: activeCourseModule, lesson: selectedLesson, session });
-  const { completedCount, reinforcementPractices, activeLessonSlugs, activeMistakes, dueMistakes, totalPracticeCount, correctPracticeCount, accuracy, finalQuestions, finalCompleted, finalScore, finalPassed, currentSummary, finalPassingPercent } = progressController.selectors;
-  const allLessonsCompleted = completedCount === activeCourseModule.lessons.length;
-  const generatedMistakeHints = Object.values(levelMistakes).filter((mistake) => !mistake.mastered).map((mistake) => ({ lessonSlug: mistake.lessonSlug, text: `${mistake.prompt}: ${mistake.answer}` }));
-  const mistakesDisabled = session.readOnly || Boolean(persistenceError);
-  const recordedMistakeIds = Object.values(levelMistakes).filter((mistake) => !mistake.mastered).map((mistake) => mistake.id);
-  const recordTaskMistake = (input: TaskMistakeInput) => {
-    if (mistakesDisabled) return;
-    session.setMistakes((current) => {
-      if (current[input.id] && !current[input.id].mastered) return current;
-      const record = nextMistakeRecord({ ...input, previous: current[input.id], correct: false, nowMs: Date.now() });
-      return record ? { ...current, [input.id]: { ...record, ...(input.reviewTask ? { reviewTask: input.reviewTask } : {}) } } : current;
-    });
-  };
-  const checkTaskMistake = (id: string, correct: boolean, reviewTask?: TaskMistakeInput["reviewTask"]) => {
-    if (mistakesDisabled) return;
-    session.setMistakes((current) => {
-      const previous = current[id];
-      if (!previous) return current;
-      return { ...current, [id]: { ...completeMistakeReview(previous, correct, Date.now()), ...(!correct && reviewTask ? { reviewTask } : {}) } };
-    });
-  };
+  const courseModules = courseCatalog;
+  const { learnerProfile, setLearnerProfile, profileError, profileReady, courseLessons, levelMistakes, canonicalModule, activeCourseModule, liveLesson, orderedModuleLessons, displayLessonNumber, selectedLesson, progressController, allLessonsCompleted, generatedMistakeHints, mistakesDisabled, recordedMistakeIds, recordTaskMistake, checkTaskMistake, completedCount, reinforcementPractices, activeLessonSlugs, activeMistakes, dueMistakes, totalPracticeCount, correctPracticeCount, accuracy, finalQuestions, finalCompleted, finalScore, finalPassed, currentSummary, finalPassingPercent } = useCourseScreenModel(courseModules, session);
   const openTaskMistake = (id: string) => {
     const source = taskMistakeSource(id);
     if (!source) return;
@@ -137,8 +71,6 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
   };
 
   useEffect(() => {
-    setDevelopmentMode(window.localStorage.getItem(developmentModeStorageKey) === "enabled");
-    setLearningMode(readLearningMode(window.localStorage.getItem(learningModeStorageKey)));
     try {
       const saved: unknown = JSON.parse(window.localStorage.getItem(settingsSectionsStorageKey) ?? "{}");
       if (saved && typeof saved === "object" && !Array.isArray(saved)) {
@@ -158,27 +90,6 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
     setSettingsSections((current) => current[section] === open ? current : { ...current, [section]: open });
   };
 
-  const changeDevelopmentMode = (enabled: boolean) => {
-    setDevelopmentMode(enabled);
-    if (!enabled) {
-      const bypassedCourseGate = manualPreview !== null || (view === "final" && !allLessonsCompleted);
-      setManualPreview(null);
-      testDestination.current = null;
-      if (bypassedCourseGate) {
-        setView("topics");
-        onAreaChange?.("learning");
-      }
-    }
-    try { window.localStorage.setItem(developmentModeStorageKey, enabled ? "enabled" : "disabled"); }
-    catch { /* The setting still applies until this tab is closed. */ }
-  };
-
-  const changeLearningMode = (mode: LearningMode) => {
-    setLearningMode(mode);
-    try { window.localStorage.setItem(learningModeStorageKey, mode); }
-    catch { /* The setting still applies until this tab is closed. */ }
-  };
-
   useEffect(() => {
     if (requestedArea === "learning" && testDestination.current) {
       setView(testDestination.current);
@@ -186,8 +97,13 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
       return;
     }
     if (requestedArea === "learning") { setView("topics"); return; }
+    if (requestedArea === "live") { setView(learningMode === "online" ? "live" : "topics"); return; }
     setView(requestedArea === "cheats" ? "cheats" : requestedArea === "exercises" ? "exercises" : requestedArea === "reading" ? "reading" : requestedArea === "vocabulary" ? "vocabulary" : requestedArea === "homework" ? "homework" : "review");
   }, [requestedArea]);
+
+  useEffect(() => {
+    if (learningMode === "offline" && view === "live") { setView("topics"); onAreaChange?.("learning"); }
+  }, [learningMode, view, onAreaChange]);
 
   const openTestView = (destination: CourseView) => {
     if (requestedArea !== "learning" && onAreaChange) {
@@ -203,26 +119,12 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
     progressController.actions.startLesson(lesson);
     setView("material");
   };
-  const openManualPreview = (lesson: CourseLesson, step = 0) => {
-    setSelectedSlug(lesson.slug);
-    setManualPreview({ lessonSlug: lesson.slug, step });
-    openTestView("material");
-  };
-
   const selectModule = (moduleOrder: number) => {
     const nextModule = getCourseModule(courseModules, moduleOrder);
     setActiveModule(nextModule.order);
     setTopicGroup("root");
     setSelectedSlug(nextModule.lessons[0].slug);
     setView("topics");
-  };
-
-  const selectLevel = (level: CourseLevel) => {
-    if (level === activeLevel) return;
-    session.selectLevel(level);
-    setManualPreview(null); setTopicGroup("root"); setExerciseOpenRequest(null); setHomeworkOpenRequest(null);
-    testDestination.current = null; setView("topics"); onAreaChange?.("learning");
-    onSettingsClose();
   };
 
   const continueAfterSummary = () => {
@@ -292,7 +194,7 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
       {view === "material" && <CourseMaterialView
         model={{ activeModule: activeCourseModule, lessons: orderedModuleLessons, selectedLesson, progress, lessonStep: manualPreview?.lessonSlug === selectedLesson.slug ? manualPreview.step : lessonSteps[selectedLesson.slug] ?? 0, practiceAnswers, practiceResults, checkSelections, reinforcementPractices, manualPreview: manualPreview?.lessonSlug === selectedLesson.slug }}
         actions={{
-          openLesson: (lesson) => manualPreview ? openManualPreview(lesson) : openMaterial(lesson),
+          openLesson: openMaterial,
           setStep: (step) => manualPreview?.lessonSlug === selectedLesson.slug ? setManualPreview({ lessonSlug: selectedLesson.slug, step }) : progressController.actions.setLessonStep(step),
           updatePractice: manualPreview ? () => {} : progressController.actions.updatePractice,
           checkPractice: manualPreview ? () => {} : progressController.actions.checkPractice,
@@ -349,36 +251,15 @@ function CourseScreenContent({ requestedArea = "learning", onAreaChange, setting
         }}
       />}
     </section>
-    {settingsOpen && <AiSettingsPanel
+    {settingsOpen && <SettingsPanel
       open={settingsOpen}
-      courseSelection={<section aria-labelledby="course-level-settings-title"><h3 id="course-level-settings-title">Уровень курса</h3><div className="course-level-selector" role="group" aria-label="Уровень курса">
-        {(["A1", "A2"] as const).map((level) => <button type="button" key={level} className={activeLevel === level ? "active" : ""} aria-pressed={activeLevel === level} disabled={session.readOnly || Boolean(persistenceError)} onClick={() => selectLevel(level)}>
-          <strong>{level}</strong><span>{level === "A1" ? "Базовый курс" : "Следующий уровень"}<small>{coursePositionCatalog[level].flatMap((module) => module.lessons).length} тем · {activeLevel === level ? "Выбран" : "Перейти"}</small></span>
-        </button>)}
-        <p>Прогресс и последняя открытая тема сохраняются отдельно для каждого уровня.</p>
-      </div></section>}
-      profile={profileReady ? <LearnerProfileSettings profile={learnerProfile} onSaved={setLearnerProfile} loadError={profileError} /> : <p>Загружаю профиль…</p>}
+      profile={profileReady ? <LearnerProfileSettings aiEnabled={false} profile={learnerProfile} onSaved={setLearnerProfile} loadError={profileError} /> : <p>Загружаю профиль…</p>}
       onClose={onSettingsClose}
-      developmentMode={developmentMode}
-      onDevelopmentModeChange={changeDevelopmentMode}
-      learningMode={learningMode}
-      onLearningModeChange={changeLearningMode}
-      settingsSections={{ appearance: settingsSections.appearance, tasks: settingsSections.tasks, mistakes: settingsSections.mistakes, ai: settingsSections.ai }}
+      settingsSections={settingsSections}
       onSettingsSectionChange={changeSettingsSection}
       appearance={<div className="course-test-grid course-settings-appearance"><CourseAppearanceControls session={session} showTitle={false} themeControl={themeControl} /></div>}
-      tasks={<CourseTasksManager onChanged={() => setMaterialRevision((current) => current + 1)} />}
       mistakes={<div className="course-mistake-settings"><p>Сохранено ошибок {activeLevel}: {Object.keys(levelMistakes).length}. Удаление очистит активные и закреплённые ошибки и план повторения только уровня {activeLevel}. Прогресс уроков, ответы и задания сохранятся.</p><button type="button" disabled={session.readOnly || Boolean(persistenceError) || !Object.keys(levelMistakes).length} onClick={() => { if (!session.readOnly && !persistenceError && window.confirm(`Удалить ошибки и план повторения только уровня ${activeLevel}? Ошибки другого уровня, прогресс уроков и задания останутся. Отменить удаление можно только восстановлением резервной копии.`)) session.setMistakes((current) => clearCourseMistakes(courseModules, current)); }}>Удалить ошибки {activeLevel}</button>{persistenceError && <p role="alert">Сначала устраните ошибку сохранения курса.</p>}</div>}
       backup={<CourseBackupPanel session={session} onRestored={() => { setMaterialRevision((current) => current + 1); setManualPreview(null); setTopicGroup("root"); setExerciseOpenRequest(null); setHomeworkOpenRequest(null); setView("topics"); onAreaChange?.("learning"); }} open={settingsSections.backup} onOpenChange={(open) => changeSettingsSection("backup", open)} />}
-      developmentTools={developmentMode ? <CourseTestPanel session={session} lessons={orderedModuleLessons} lesson={selectedLesson}
-        open={settingsSections.development}
-        onOpenChange={(open) => changeSettingsSection("development", open)}
-        openLesson={(lesson) => { openManualPreview(lesson, lessonSteps[lesson.slug] ?? 0); onSettingsClose(); }}
-        openStep={(step) => { openManualPreview(selectedLesson, step); onSettingsClose(); }}
-        openFinal={() => { openTestView("final"); onSettingsClose(); }}
-        resetLesson={() => { const reset = progressController.actions.resetLesson(selectedLesson); if (reset) setView("topics"); return reset; }}
-        resetModule={() => { const reset = progressController.actions.resetModule(); if (reset) setView("topics"); return reset; }}
-        onExercisesDeleted={() => setMaterialRevision((current) => current + 1)}
-      /> : null}
     />}
     </>
   );
