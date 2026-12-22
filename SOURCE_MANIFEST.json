@@ -15,6 +15,16 @@
       "sha256": "ed8882d66b6a3b03254d2c66f157b58d3aa1c6bacefab646ce4f103c57f99e1b"
     },
     {
+      "path": "LICENSE",
+      "bytes": 682,
+      "sha256": "e559c302766bc2601b162eb4026ac7c377a51e82fe33bb1acd80b3cd11ad88f1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4881,
+      "sha256": "e3cf953f2d4aab7b30e94c47df01b7922a8e20521bb9dfd057ebac1ba66f33fa"
+    },
+    {
       "path": "backend/app/__init__.py",
       "bytes": 33,
       "sha256": "fcfd7346d3012f6992db05cc43e3ad8baf900e3f813a7a5506d4eb223f0d0369"
@@ -243,6 +253,36 @@
       "path": "course-content/slovak-a1/learning/teaching_method.md",
       "bytes": 1657,
       "sha256": "35afb1b6254732d33f518e0fe13f8edad6c7a5f6787c1e0e70fb3ce9c52b9fc4"
+    },
+    {
+      "path": "docs/screenshots/banner.svg",
+      "bytes": 1367,
+      "sha256": "22fe625151c76f10e98c10058e718ea67c8fef75cc23cce99588f563d22da4a6"
+    },
+    {
+      "path": "docs/screenshots/course.jpg",
+      "bytes": 91554,
+      "sha256": "f37c6478d1c79c0286417687649a4bf867e5997717175cd5e89e1198c2c07fc0"
+    },
+    {
+      "path": "docs/screenshots/exercises.jpg",
+      "bytes": 80975,
+      "sha256": "4d4416a12a99b09a3c6b2471dc1e2a095b58ab9e300d5c039a4fdcf2876ccc9d"
+    },
+    {
+      "path": "docs/screenshots/reading.jpg",
+      "bytes": 70485,
+      "sha256": "55532d845152bd3695ad6727cc0e15b6646b924a052c188174f3e0704663693b"
+    },
+    {
+      "path": "docs/screenshots/task-pack.jpg",
+      "bytes": 80204,
+      "sha256": "61d21d2fe1326a5542eefe3fece05b73b95fe0115e201fa1c9691fea06cb4626"
+    },
+    {
+      "path": "docs/screenshots/welcome.jpg",
+      "bytes": 63628,
+      "sha256": "ae442747cb77c05505970c1eef2f9690e39ab7b0b56a9e027a81fc4d97f64409"
     },
     {
       "path": "frontend/app/components/CourseAppearanceControls.tsx",
@@ -1248,16 +1288,6 @@
       "path": "frontend/tsconfig.json",
       "bytes": 740,
       "sha256": "2805b2870c5d7c32dfa1ca074bc75b4a456d81aff99e11190004fde1db4e92aa"
-    },
-    {
-      "path": "LICENSE",
-      "bytes": 682,
-      "sha256": "e559c302766bc2601b162eb4026ac7c377a51e82fe33bb1acd80b3cd11ad88f1"
-    },
-    {
-      "path": "README.md",
-      "bytes": 3541,
-      "sha256": "1f2f274dd3dc0e5016867a89cdb1a28444a54564152e64452419db97b8e9178a"
     },
     {
       "path": "scripts/windows/check-repository.ps1",
